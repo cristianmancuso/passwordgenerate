@@ -1,0 +1,195 @@
+<title>El Último Brindis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one-screen mobile app — expediente header, scrolling content, bottom tab bar */
+:root{
+  --bg:#14171c; --paper:#1f242c; --line:#323944; --fg:#e6e1d6; --muted:#9aa1ab;
+  --accent:#d9a441; --red:#c8553d; --ok:#6fae7c;
+  --display:"Special Elite","Courier New",monospace;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.5;display:flex;flex-direction:column}
+header{padding-block:14px 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-family:var(--display);font-size:22px;margin:0;font-weight:400;color:var(--accent)}
+.meter{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+.meter b{color:var(--fg);font-size:16px}
+main{flex:1;overflow-y:auto;padding-block:16px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h2{font-family:var(--display);font-weight:400;font-size:20px;margin:0;text-wrap:balance}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{background:var(--accent);color:#1a1408;font-weight:600;padding:12px 16px;border-radius:6px;text-align:center}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px}
+.row .ico{width:40px;height:40px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:18px;background:var(--line);color:var(--accent)}
+.row .txt{min-width:0;flex:1}
+.row .txt b{display:block}
+.row .txt span{color:var(--muted);font-size:13px}
+.chip{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);flex:none}
+.chip.new{border-color:var(--accent);color:var(--accent)}
+.chip.done{border-color:var(--ok);color:var(--ok)}
+.quote{border-left:3px solid var(--accent);padding-left:12px;font-style:italic}
+.ev{font-family:var(--mono);font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--accent);color:#1a1408;padding:10px 16px;border-radius:6px;font-weight:600;max-width:90vw;text-align:center;z-index:5}
+nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav button{padding:10px 2px 12px;font-size:11px;font-family:var(--mono);color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button .i{font-size:18px;line-height:1}
+nav button[aria-current="true"]{color:var(--accent)}
+.pick{display:flex;flex-direction:column;gap:8px}
+.pick button{text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.pick button[aria-pressed="true"]{border-color:var(--accent);background:#2b2a22}
+.stamp{font-family:var(--display);font-size:30px;text-align:center;padding:10px;border:3px solid currentColor;transform:rotate(-3deg);margin:8px auto;display:inline-block}
+@media (prefers-reduced-motion:no-preference){.card,.row{animation:in .25s ease}@keyframes in{from{opacity:.4;transform:translateY(4px)}}}
+</style>
+
+<header>
+  <div><div class="label">Expediente 047 · Madrid</div><h1>El Último Brindis</h1></div>
+  <div class="meter">Horas de investigación<br><b id="hrs">12</b> restantes</div>
+</header>
+<main><div class="wrap" id="view"></div></main>
+<nav id="nav"></nav>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const CASE = {
+  intro: `Viernes, 22:40. Julián Ferrer, 64 años, dueño de las bodegas Ferrer, se desploma durante la cena de su cumpleaños en su finca de Aranjuez. Muere minutos después. Había cuatro personas más en la casa. La puerta principal estaba cerrada desde las 21:00. Uno de ellos es el culpable.`,
+  scenes: [
+    {id:"comedor", name:"Comedor", desc:"La mesa sigue puesta. La copa de Julián está volcada.", clues:["copa","autopsia"]},
+    {id:"pasillo", name:"Sala de seguridad", desc:"Monitores de las cámaras de la finca.", clues:["cam_pasillo","cam_jardin"]},
+    {id:"despacho", name:"Despacho de Julián", desc:"Papeles ordenados y un teléfono fijo.", clues:["carta","telefono"]},
+    {id:"cocina", name:"Cocina", desc:"Huele a cordero asado. Hay un ayudante nervioso.", clues:["ayudante"]},
+    {id:"habitaciones", name:"Habitaciones de invitados", desc:"Tres puertas en el ala este.", clues:["bolso"]},
+  ],
+  clues: {
+    copa:{t:"Copa de vino", d:"Restos de cianuro en la copa de Julián. El resto de copas y la comida están limpias."},
+    autopsia:{t:"Informe forense preliminar", d:"Cianuro. Actúa en 5–10 minutos. La ingesta se produjo hacia las 22:30."},
+    cam_pasillo:{t:"Cámara del pasillo", d:"22:24: Lucía entra sola al comedor vacío. Sale a las 22:27. Los demás estaban fuera de la sala."},
+    cam_jardin:{t:"Cámara del jardín", d:"Marcos fuma en el jardín de 22:10 a 22:35. No entra en la casa."},
+    carta:{t:"Carta del notario", d:"Cita para el lunes: Julián iba a cambiar su testamento y retirar a su sobrina Lucía como heredera."},
+    telefono:{t:"Registro telefónico", d:"Elena habló por el fijo del despacho de 22:18 a 22:33 con su hermana."},
+    ayudante:{t:"Declaración del ayudante", d:"Tomás no salió de la cocina entre las 22:00 y las 22:38. Sirvió el vino a las 22:15, antes de que nadie se sentara."},
+    bolso:{t:"Bolso de Lucía", d:"Un frasco de insecticida para rosales sin etiqueta, casi vacío. Lucía vive en un piso sin jardín."},
+  },
+  suspects: [
+    {id:"elena", name:"Elena Ferrer", role:"Esposa", ini:"E",
+     where:"Estaba en el despacho llamando a mi hermana. Quería contarle lo bonita que estaba la cena.",
+     rel:"Treinta años casados. No éramos perfectos, pero lo quería.",
+     confront:{telefono:"¿Lo ve? Estuve al teléfono todo el rato. Compruébelo."}},
+    {id:"marcos", name:"Marcos Vidal", role:"Socio de la bodega", ini:"M",
+     where:"Salí a fumar al jardín. Julián odiaba el humo.",
+     rel:"Socios desde hace veinte años. Discutíamos por la exportación, pero eso es negocio.",
+     confront:{cam_jardin:"Ahí estoy, fumando como un idiota mientras mi amigo se moría."}},
+    {id:"lucia", name:"Lucía Ferrer", role:"Sobrina y heredera", ini:"L",
+     where:"Me fui a mi habitación a las diez. Me dolía la cabeza y no salí hasta oír los gritos.",
+     rel:"Mi tío era como un padre para mí. Me lo iba a dejar todo, ¿por qué iba a hacerle daño?",
+     confront:{
+       cam_pasillo:"Yo... solo entré a por mi chal. Se me había olvidado en la silla.",
+       carta:"¿Cambiar el testamento? No sabía nada de eso. (Le tiembla la voz.)",
+       bolso:"Es para... unas plantas de una amiga. No tiene nada que ver."}},
+    {id:"tomas", name:"Tomás Ruiz", role:"Cocinero", ini:"T",
+     where:"En la cocina, como siempre. Serví el vino y volví al cordero.",
+     rel:"Llevo doce años trabajando para el señor. Me pagaba bien y me trataba bien.",
+     confront:{ayudante:"Mi ayudante no se separó de mí. Pregúntele lo que quiera.", copa:"¡Yo serví ese vino! Pero lo serví antes de que nadie se sentara."}},
+  ],
+  culprit:"lucia",
+  key:["cam_pasillo","carta","bolso"], // need 2 of these
+};
+
+const ACTION_COST = {scene:2, ask:1, confront:1};
+const fresh = () => ({hrs:12, found:[], seen:[], asked:{}, tab:"caso", open:null, accuse:{who:null, ev:[]}, result:null});
+let S;
+try { S = JSON.parse(localStorage.getItem("brindis")) || fresh(); } catch { S = fresh(); }
+const save = () => { try { localStorage.setItem("brindis", JSON.stringify(S)); } catch {} };
+
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._);t._=setTimeout(()=>t.hidden=true,2200)}
+function spend(n){ if(S.hrs<n){toast("No te quedan horas. Toca acusar.");return false} S.hrs-=n; return true }
+
+const TABS=[["caso","Caso","▤"],["escenas","Escenas","⌂"],["sospechosos","Sospechosos","☻"],["pruebas","Pruebas","✎"],["acusar","Acusar","⚖"]];
+
+function render(){
+  $("#hrs").textContent=S.hrs;
+  $("#nav").innerHTML=TABS.map(([id,l,i])=>`<button data-tab="${id}" aria-current="${S.tab===id}"><span class="i">${i}</span>${l}${id==="pruebas"&&S.found.length?` (${S.found.length})`:""}</button>`).join("");
+  const v=$("#view");
+  if(S.result) return v.innerHTML=resultView();
+  v.innerHTML = ({caso,escenas,sospechosos,pruebas,acusar})[S.tab]();
+  save();
+}
+
+function caso(){return `
+  <div class="card"><div class="label">Informe inicial</div><p>${CASE.intro}</p></div>
+  <div class="card"><div class="label">Cómo jugar</div>
+    <p>Tienes <b>12 horas</b> antes de que el juez cierre la casa. Registrar una escena cuesta 2 h. Preguntar o confrontar a un sospechoso cuesta 1 h.</p>
+    <p>Cuando lo tengas claro, acusa al culpable y presenta <b>dos pruebas</b> que lo demuestren.</p></div>
+  <button class="btn" data-tab="escenas">Empezar la investigación</button>`}
+
+function escenas(){return `<h2>Escenas</h2>`+CASE.scenes.map(s=>{
+  const done=S.seen.includes(s.id);
+  return `<button class="row" data-scene="${s.id}"><div class="ico">⌂</div><div class="txt"><b>${s.name}</b><span>${s.desc}</span></div><span class="chip ${done?"done":""}">${done?"registrada":"2 h"}</span></button>`}).join("")}
+
+function sospechosos(){
+  if(S.open){
+    const p=CASE.suspects.find(x=>x.id===S.open), a=S.asked[p.id]||[];
+    let log=a.map(k=>{
+      if(k==="where")return `<div class="card"><div class="label">¿Dónde estaba a las 22:30?</div><p class="quote">${p.where}</p></div>`;
+      if(k==="rel")return `<div class="card"><div class="label">¿Qué relación tenía con Julián?</div><p class="quote">${p.rel}</p></div>`;
+      const c=k.slice(2);return `<div class="card"><div class="label">Le muestras: ${CASE.clues[c].t}</div><p class="quote">${p.confront[c]||"No sé qué quiere que le diga sobre eso."}</p></div>`}).join("");
+    const conf=S.found.filter(c=>!a.includes("c:"+c));
+    return `<button class="btn ghost" data-back>← Todos los sospechosos</button>
+      <div class="row"><div class="ico">${p.ini}</div><div class="txt"><b>${p.name}</b><span>${p.role}</span></div></div>
+      ${log}
+      ${!a.includes("where")?`<button class="btn ghost" data-ask="where">Preguntar dónde estaba · 1 h</button>`:""}
+      ${!a.includes("rel")?`<button class="btn ghost" data-ask="rel">Preguntar por su relación · 1 h</button>`:""}
+      ${conf.length?`<div class="label">Confrontar con una prueba · 1 h</div><div class="pick">${conf.map(c=>`<button data-ask="c:${c}">${CASE.clues[c].t}</button>`).join("")}</div>`:`<p class="label">Encuentra pruebas para poder confrontar.</p>`}`;
+  }
+  return `<h2>Sospechosos</h2>`+CASE.suspects.map(p=>`<button class="row" data-sus="${p.id}"><div class="ico">${p.ini}</div><div class="txt"><b>${p.name}</b><span>${p.role}</span></div><span class="chip">${(S.asked[p.id]||[]).length} preg.</span></button>`).join("")}
+
+function pruebas(){
+  if(!S.found.length)return `<h2>Pruebas</h2><div class="card"><p>Todavía no tienes pruebas. Registra las escenas para encontrarlas.</p></div><button class="btn" data-tab="escenas">Ir a escenas</button>`;
+  return `<h2>Pruebas (${S.found.length}/8)</h2>`+S.found.map(c=>`<div class="card"><div class="label">${CASE.clues[c].t}</div><p class="ev">${CASE.clues[c].d}</p></div>`).join("")}
+
+function acusar(){
+  const A=S.accuse;
+  return `<h2>Acusación formal</h2>
+    <div class="label">1. ¿Quién mató a Julián Ferrer?</div>
+    <div class="pick">${CASE.suspects.map(p=>`<button data-who="${p.id}" aria-pressed="${A.who===p.id}">${p.name} · ${p.role}</button>`).join("")}</div>
+    <div class="label">2. Elige dos pruebas (${A.ev.length}/2)</div>
+    ${S.found.length?`<div class="pick">${S.found.map(c=>`<button data-ev="${c}" aria-pressed="${A.ev.includes(c)}">${CASE.clues[c].t}</button>`).join("")}</div>`:`<p class="label">Aún no tienes pruebas.</p>`}
+    <button class="btn" data-go ${A.who&&A.ev.length===2?"":"disabled"}>Presentar la acusación</button>`}
+
+function resultView(){
+  const r=S.result, win=r==="win";
+  return `<div style="text-align:center"><div class="stamp" style="color:var(${win?"--ok":"--red"})">${win?"CASO CERRADO":"CASO FALLIDO"}</div></div>
+    <div class="card"><p>${win
+      ? `Lucía Ferrer entró sola en el comedor a las 22:24 y echó insecticida con cianuro en la copa de su tío. Sabía que el lunes perdería la herencia. Has resuelto el caso con <b>${S.hrs} h</b> de margen.`
+      : r==="weak" ? `Acertaste con la culpable, pero el juez no admite tus pruebas: no la sitúan en la escena ni explican el motivo. Lucía sale libre.`
+      : `Has acusado a una persona inocente. El verdadero culpable sigue libre.`}</p></div>
+    <button class="btn" data-reset>Volver a jugar</button>`}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return; const d=b.dataset;
+  if(d.tab){S.tab=d.tab;S.open=null;$("main").scrollTop=0}
+  else if(d.scene){
+    if(S.seen.includes(d.scene)){toast("Ya registraste esta escena")}
+    else if(spend(ACTION_COST.scene)){S.seen.push(d.scene);const n=CASE.scenes.find(s=>s.id===d.scene).clues;n.forEach(c=>S.found.includes(c)||S.found.push(c));toast(`Nuevas pruebas: ${n.map(c=>CASE.clues[c].t).join(", ")}`)}
+  }
+  else if(d.sus){S.open=d.sus}
+  else if("back" in d){S.open=null}
+  else if(d.ask){if(spend(ACTION_COST.ask))(S.asked[S.open]??=[]).push(d.ask)}
+  else if(d.who){S.accuse.who=d.who}
+  else if(d.ev){const a=S.accuse.ev,i=a.indexOf(d.ev);if(i>=0)a.splice(i,1);else if(a.length<2)a.push(d.ev);else toast("Solo puedes presentar dos pruebas")}
+  else if("go" in d){const A=S.accuse;S.result=A.who!==CASE.culprit?"lose":A.ev.every(c=>CASE.key.includes(c))?"win":"weak"}
+  else if("reset" in d){S=fresh()}
+  render();
+});
+render();
+</script>
