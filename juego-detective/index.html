@@ -1,11 +1,11 @@
-<title>El Último Brindis</title>
+<title>Caso del Día</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: one-screen mobile game — header with hours, animated content stage, bottom tab bar */
+/* Layout: one-screen mobile game — header with case number + hours, animated stage, bottom tab bar */
 :root{
   --bg:#14171c; --paper:#1f242c; --paper2:#272d37; --line:#353d49; --fg:#ece6da; --muted:#9aa1ab;
-  --accent:#e0aa45; --red:#d65a40; --ok:#72b884; --blue:#6f9fd8;
+  --accent:#e0aa45; --red:#d65a40; --ok:#72b884;
   --display:"Special Elite","Courier New",monospace;
   --body:"IBM Plex Sans",system-ui,sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,monospace;
@@ -30,17 +30,16 @@ button:active{transform:scale(.97)}
 .btn{background:var(--accent);color:#1a1408;font-weight:700;padding:14px 16px;border-radius:10px;text-align:center;width:100%}
 .btn.ghost{background:var(--paper);color:var(--fg);border:1px solid var(--line)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
-
-/* intro comic */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font-size:22px;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .panel{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:center;opacity:0;transform:translateY(14px) rotate(-1deg);animation:pop .5s forwards}
 .panel:nth-child(even){transform:translateY(14px) rotate(1deg)}
 .panel .big{font-size:42px;flex:none}
 .panel p{margin:0;font-size:17px;font-weight:600}
 @keyframes pop{to{opacity:1;transform:none}}
-
-/* scenes grid */
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;min-height:122px;justify-content:center}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;min-height:122px;justify-content:center;text-align:center}
 .tile .big{font-size:44px;transition:transform .2s}
 .tile:hover .big{transform:scale(1.1) rotate(-4deg)}
 .tile b{font-size:14px}
@@ -48,8 +47,6 @@ button:active{transform:scale(.97)}
 .tile.done{opacity:.55}
 .tile.done .tag{background:var(--ok);color:#0e1a11}
 .tile.wide{grid-column:span 2}
-
-/* search animation */
 .search{position:relative;height:200px;border-radius:14px;background:var(--paper);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
 .search .room{font-size:90px;filter:brightness(.5)}
 .search .lens{position:absolute;font-size:56px;animation:sweep 1.4s ease-in-out forwards}
@@ -61,11 +58,9 @@ button:active{transform:scale(.97)}
 .clue b{display:block}
 .clue span{font-size:14px;color:var(--muted)}
 .clue span strong{color:var(--fg)}
-
-/* suspects */
 .suspects{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .sus{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.face{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:var(--paper2);border:3px solid var(--c,var(--line));position:relative}
+.face{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:var(--paper2);border:3px solid var(--c,var(--line));position:relative;flex:none}
 .face.lg{width:110px;height:110px;font-size:66px}
 .face.shake{animation:shake .5s}
 .face .sweat{position:absolute;right:4px;top:6px;font-size:22px;animation:drip 1.4s infinite}
@@ -74,52 +69,44 @@ button:active{transform:scale(.97)}
 .sus b{font-size:14px}
 .sus small{color:var(--muted);font-size:12px}
 .nerves{width:100%;max-width:120px;height:6px;background:var(--paper2);border-radius:9px;overflow:hidden}
-.nerves i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--accent),var(--red));background-size:120px 100%;transition:width .6s}
+.nerves i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--accent),var(--red));transition:width .6s}
 .stage{display:flex;flex-direction:column;align-items:center;gap:10px}
 .bubble{background:var(--fg);color:#16130d;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:600;position:relative;min-height:52px;width:100%}
 .bubble::before{content:"";position:absolute;top:-10px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:var(--fg)}
-.bubble.lie{background:#f3d3c9}
-.bubble.lie::before{border-bottom-color:#f3d3c9}
 .caret::after{content:"▍";animation:blink .7s infinite}
 @keyframes blink{50%{opacity:0}}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
 .act{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600}
 .act .big{font-size:26px}
-.act.used{opacity:.35}
+.used{opacity:.4}
 .evrow{display:flex;gap:8px;overflow-x:auto;width:100%;padding-bottom:4px}
-.evrow button{flex:none;width:76px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.2}
-.evrow button .big{font-size:26px}
-.evrow button.used{opacity:.35}
-
-/* timeline */
-.tl{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;overflow-x:auto}
+.evrow button,.evpick button{flex:none;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.2;text-align:center}
+.evrow button{width:78px}
+.evrow .big,.evpick .big{font-size:26px}
+.tl{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .tl .r{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}
 .tl .bar{position:relative;height:30px;background:var(--paper2);border-radius:8px}
-.tl .seg{position:absolute;top:3px;bottom:3px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;transform-origin:left;animation:grow .6s}
+.tl .seg{position:absolute;top:3px;bottom:3px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;transform-origin:left;animation:grow .6s;overflow:hidden}
 @keyframes grow{from{transform:scaleX(0)}}
 .tl .q{color:var(--muted);font-family:var(--mono);font-size:12px;position:absolute;inset:0;display:grid;place-items:center}
 .tl .death{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
-.tl .axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:52px}
-.tl .r .mini{width:40px;height:40px;font-size:24px;border-width:2px}
-
-/* accuse */
+.tl .axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:52px;font-variant-numeric:tabular-nums}
+.tl .mini{width:40px;height:40px;font-size:24px;border-width:2px}
 .pickface{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .pickface button{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;padding:8px 0;border-radius:12px;border:2px solid transparent}
 .pickface button[aria-pressed="true"]{border-color:var(--red);background:#2c1f1c}
 .pickface .face{width:58px;height:58px;font-size:34px}
-.evpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.evpick button{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.2}
-.evpick button .big{font-size:26px}
+.evpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .evpick button[aria-pressed="true"]{border-color:var(--accent);background:#2b2818}
-
-.result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:20px}
-.stamp{font-family:var(--display);font-size:34px;padding:10px 18px;border:4px solid currentColor;border-radius:6px;animation:stamp .6s cubic-bezier(.2,1.6,.4,1) both}
+.result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:12px}
+.stamp{font-family:var(--display);font-size:32px;padding:10px 18px;border:4px solid currentColor;border-radius:6px;animation:stamp .6s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes stamp{from{transform:scale(3) rotate(-20deg);opacity:0}to{transform:rotate(-6deg);opacity:1}}
-.result p{font-size:17px;font-weight:600;margin:0}
+.result p{font-size:16px;font-weight:600;margin:0}
+.share{font-family:var(--mono);background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;user-select:all;width:100%;text-align:left;font-size:13px}
+.count{font-family:var(--mono);font-size:26px;font-variant-numeric:tabular-nums;color:var(--accent)}
 .confetti{position:fixed;top:-20px;font-size:22px;animation:fall linear forwards;pointer-events:none}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--accent);color:#1a1408;padding:10px 16px;border-radius:10px;font-weight:700;max-width:90vw;text-align:center;z-index:5;animation:pop .25s}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--accent);color:#1a1408;padding:10px 16px;border-radius:10px;font-weight:700;max-width:90vw;text-align:center;z-index:5}
 nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 nav button{padding:8px 2px 10px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
 nav button .i{font-size:22px;line-height:1;filter:grayscale(1) opacity(.6)}
@@ -130,67 +117,112 @@ nav .dot{position:absolute;top:4px;right:22%;background:var(--red);color:#fff;fo
 </style>
 
 <header>
-  <div><div class="label">Expediente 047</div><h1>El Último Brindis</h1></div>
-  <div class="clock" id="clock"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" stroke-dasharray="94.2" stroke-dashoffset="0" style="transition:stroke-dashoffset .6s"/></svg><div><b id="hrs">12</b><span class="label"> h</span></div></div>
+  <div><div class="label" id="caseno">Caso del día</div><h1>Caso del Día</h1></div>
+  <div class="clock" id="clock"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" stroke-dasharray="94.2" style="transition:stroke-dashoffset .6s"/></svg><div><b id="hrs">12</b><span class="label"> h</span></div></div>
 </header>
 <main id="main"><div class="wrap" id="view"></div></main>
 <nav id="nav"></nav>
 <div class="toast" id="toast" hidden></div>
 
 <script>
-const PEOPLE = {
-  elena:{name:"Elena", role:"Esposa", face:"👩🏻‍🦳", c:"#6f9fd8"},
-  marcos:{name:"Marcos", role:"Socio", face:"🧔🏽", c:"#72b884"},
-  lucia:{name:"Lucía", role:"Sobrina", face:"👩🏼", c:"#d65a40"},
-  tomas:{name:"Tomás", role:"Cocinero", face:"👨🏻‍🍳", c:"#e0aa45"},
-};
-const INTRO = [
-  ["🎂","Cumpleaños de Julián Ferrer, 64 años."],
-  ["🍷","22:40. Brinda… y se desploma."],
-  ["☠️","Muere en minutos. Envenenado."],
-  ["🔒","La casa estaba cerrada. 4 personas dentro."],
-  ["🕵️","Tienes 12 horas para encontrar al culpable."],
+/* ---------- generador de casos ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const SETTINGS=[
+  {ev:"la cena de cumpleaños", place:"su finca de Aranjuez", rooms:[["Biblioteca","📚"],["Sala de cámaras","📹"],["Despacho","🗄️"],["Jardín","🌳"],["Habitaciones","🛏️"]], spots:[["el invernadero","🌿"],["la bodega","🍷"],["la cocina","🍳"],["el salón","🛋️"]]},
+  {ev:"la fiesta a bordo", place:"su yate en Marbella", rooms:[["Camarote principal","🛳️"],["Puente de mando","📹"],["Salón","🥂"],["Cubierta","⚓"],["Camarotes","🛏️"]], spots:[["la sala de máquinas","⚙️"],["el bar","🍸"],["la cocina","🍳"],["la popa","🌊"]]},
+  {ev:"la gala benéfica", place:"el Hotel Imperial", rooms:[["Suite 507","🏨"],["Recepción","📹"],["Oficina del gerente","🗄️"],["Spa","🧖"],["Habitaciones","🛏️"]], spots:[["el gimnasio","🏋️"],["el bar","🍸"],["el restaurante","🍽️"],["la terraza","🌃"]]},
+  {ev:"el estreno", place:"el Teatro Real", rooms:[["Camerino","🎭"],["Cabina de control","📹"],["Despacho del director","🗄️"],["Escenario","🎬"],["Vestuarios","👗"]], spots:[["el foso","🎻"],["el palco","🎟️"],["la cafetería","☕"],["la calle","🚬"]]},
 ];
-const SCENES = [
-  {id:"comedor", name:"Comedor", ico:"🍽️", clues:["copa","autopsia"]},
-  {id:"camaras", name:"Cámaras", ico:"📹", clues:["cam_pasillo","cam_jardin"]},
-  {id:"despacho", name:"Despacho", ico:"🗄️", clues:["carta","telefono"]},
-  {id:"cocina", name:"Cocina", ico:"🍳", clues:["ayudante"]},
-  {id:"habitaciones", name:"Habitaciones", ico:"🛏️", clues:["bolso"], wide:true},
+const VICTIMS=[["Julián Ferrer","bodeguero"],["Carmen Olmedo","joyera"],["Ricardo Sanz","banquero"],["Beatriz Lago","actriz"],["Óscar Medina","constructor"],["Isabel Roig","editora"],["Gonzalo Peña","cirujano"],["Teresa Vidal","diseñadora"]];
+const NAMES={f:["Elena","Lucía","Marta","Paula","Rocío","Sofía","Inés","Clara","Nuria","Alba"],m:["Marcos","Tomás","Diego","Andrés","Raúl","Hugo","Javier","Pablo","Iván","Sergio"]};
+const FACES={f:["👩🏻‍🦳","👩🏼","👩🏽","👩🏻‍🦰","👱🏻‍♀️","👩🏾"],m:["🧔🏽","👨🏻","👨🏼‍🦱","👴🏻","👱🏻‍♂️","👨🏾"]};
+const ROLES=[["Pareja","Pareja"],["Sobrina","Sobrino"],["Socia","Socio"],["Asistente","Asistente"],["Hija","Hijo"],["Abogada","Abogado"],["Cocinera","Cocinero"],["Hermana","Hermano"]];
+const COLORS=["#6f9fd8","#72b884","#d65a40","#e0aa45"];
+const WEAPONS=[
+  {ico:"🧪",f:"Envenenamiento con cianuro",w:"Copa con restos de cianuro",item:"Frasco de insecticida casi vacío"},
+  {ico:"🕯️",f:"Golpe en la cabeza",w:"Candelabro manchado, escondido",item:"Guantes con manchas de sangre"},
+  {ico:"🔪",f:"Herida de arma blanca",w:"Abrecartas limpiado a toda prisa",item:"Camisa con salpicaduras"},
+  {ico:"🧣",f:"Estrangulamiento",w:"Pañuelo de seda roto",item:"Fibras del pañuelo en su ropa"},
 ];
-// tl: who, from, to (minutes after 22:00), icon
-const CLUES = {
-  copa:{ico:"🍷", t:"Copa", d:"<strong>Cianuro</strong> solo en la copa de Julián"},
-  autopsia:{ico:"🩺", t:"Autopsia", d:"Veneno tomado hacia las <strong>22:30</strong>"},
-  cam_pasillo:{ico:"📹", t:"Cámara pasillo", d:"<strong>22:24</strong> Lucía entra sola al comedor", tl:["lucia",24,27,"🍽️"]},
-  cam_jardin:{ico:"🌳", t:"Cámara jardín", d:"Marcos fuma fuera <strong>22:10–22:35</strong>", tl:["marcos",10,35,"🚬"]},
-  carta:{ico:"📜", t:"Notario", d:"El lunes Julián <strong>desheredaba a Lucía</strong>"},
-  telefono:{ico:"☎️", t:"Teléfono", d:"Elena al teléfono <strong>22:18–22:33</strong>", tl:["elena",18,33,"☎️"]},
-  ayudante:{ico:"🧑‍🍳", t:"Ayudante", d:"Tomás en la cocina <strong>22:00–22:38</strong>", tl:["tomas",0,38,"🍳"]},
-  bolso:{ico:"👜", t:"Bolso", d:"Lucía lleva <strong>insecticida con cianuro</strong>"},
-};
-const TALK = {
-  elena:{where:"Estaba al teléfono con mi hermana.", rel:"Treinta años casados. Lo quería.", c:{telefono:"¿Lo ve? Estuve hablando todo el rato."}},
-  marcos:{where:"Fuera, fumando. A Julián le molestaba el humo.", rel:"Socios veinte años. Discutíamos, como todos.", c:{cam_jardin:"Ahí estoy… fumando mientras se moría."}},
-  lucia:{where:"En mi cuarto desde las diez. No salí.", rel:"Era como un padre. ¡Me lo iba a dejar todo!",
-    c:{cam_pasillo:"Yo… solo fui a por mi chal.", carta:"¿Desheredarme? No… no lo sabía.", bolso:"¡Es para las plantas de una amiga!"}},
-  tomas:{where:"En la cocina, con el cordero.", rel:"Doce años con el señor. Me trataba bien.", c:{ayudante:"Mi ayudante no se separó de mí.", copa:"Serví el vino antes de que nadie se sentara."}},
-};
-const CULPRIT="lucia", KEY=["cam_pasillo","carta","bolso"];
+const MOTIVES=[
+  ["📜","Notario","El lunes iba a <strong>desheredar a {n}</strong>"],
+  ["💸","Deuda","{n} le debía <strong>200.000 €</strong> y no podía pagar"],
+  ["📸","Chantaje","La víctima <strong>chantajeaba a {n}</strong> con unas fotos"],
+  ["✉️","Despido","Mañana iba a <strong>despedir a {n}</strong>"],
+  ["💔","Celos","{n} descubrió <strong>una carta de amor</strong> de la víctima"],
+];
+const ALIBIS=[["📹","Cámara","{n} en {s}"],["☎️","Teléfono","{n} al teléfono en {s}"],["🧑‍🤝‍🧑","Testigo","Un camarero vio a {n} en {s}"]];
 
-const fresh=()=>({hrs:12, found:[], seen:[], asked:{}, nerves:{}, tab:"caso", open:null, who:null, ev:[], result:null, introDone:false});
-let S; try{S=JSON.parse(localStorage.getItem("brindis2"))||fresh()}catch{S=fresh()}
-const save=()=>{try{localStorage.setItem("brindis2",JSON.stringify(S))}catch{}};
+function pick(r,a){return a[Math.floor(r()*a.length)]}
+function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const hm=m=>{const h=Math.floor(m/60)%24,mm=m%60;return `${String(h).padStart(2,"0")}:${String(mm).padStart(2,"0")}`};
+
+function makeCase(seed){
+  const r=rng(seed), set=pick(r,SETTINGS), [vName,vJob]=pick(r,VICTIMS), weapon=pick(r,WEAPONS);
+  const T=21*60+30+Math.floor(r()*24)*5, t0=T-30; // ventana de 40 min
+  const roles=shuffle(r,ROLES).slice(0,4), used=new Set();
+  const people=roles.map((ro,i)=>{const g=r()<.5?"f":"m";let n;do n=pick(r,NAMES[g]);while(used.has(n));used.add(n);
+    return {id:"p"+i,name:n,g,role:ro[g==="f"?0:1],face:pick(r,FACES[g]),c:COLORS[i]}});
+  const killer=Math.floor(r()*4), herring=(killer+1+Math.floor(r()*3))%4;
+  const motives=shuffle(r,MOTIVES), spots=shuffle(r,set.spots), [mRoom,secRoom,office,extra,beds]=set.rooms;
+  const K=people[killer], C={};
+  C.forense={ico:"🩺",t:"Forense",d:`${weapon.f}. Hora: <strong>${hm(T)}</strong>`};
+  C.arma={ico:weapon.ico,t:"Arma",d:`${weapon.w} en ${mRoom[0].toLowerCase()}`};
+  C.presencia={ico:"📹",t:"Cámara pasillo",d:`<strong>${hm(T-6)}</strong> ${K.name} entra en ${mRoom[0].toLowerCase()}`,tl:[K.id,T-6,T-2,mRoom[1]]};
+  C.motivo={ico:motives[0][0],t:motives[0][1],d:motives[0][2].replace("{n}",K.name)};
+  C.objeto={ico:"👜",t:`Cosas de ${K.name}`,d:`<strong>${weapon.item}</strong>`};
+  C.despiste={ico:motives[1][0],t:motives[1][1],d:motives[1][2].replace("{n}",people[herring].name)};
+  const lie=spots[3];
+  let ai=0;
+  people.forEach((p,i)=>{
+    if(i===killer){p.where=`Estaba en ${lie[0]}. No me moví de allí.`;return}
+    const s=spots[ai], al=ALIBIS[ai%3], a=T-12-Math.floor(r()*8), b=T+3+Math.floor(r()*6);
+    C["coartada"+ai]={ico:al[0],t:al[1],d:al[2].replace("{n}",p.name).replace("{s}",`<strong>${s[0]}</strong>`)+` · ${hm(a)}–${hm(b)}`,tl:[p.id,a,b,s[1]]};
+    p.alibi="coartada"+ai; p.where=`Estaba en ${s[0]}. Pregunte si quiere.`; ai++;
+  });
+  const scenes=[
+    {name:mRoom[0],ico:mRoom[1],clues:["forense","arma"]},
+    {name:secRoom[0],ico:secRoom[1],clues:["presencia","coartada0"]},
+    {name:office[0],ico:office[1],clues:["motivo","coartada1"]},
+    {name:extra[0],ico:extra[1],clues:["despiste","coartada2"]},
+    {name:beds[0],ico:beds[1],clues:["objeto"],wide:true},
+  ].map((s,i)=>({...s,id:"s"+i}));
+  return {seed, set, vName, vJob, weapon, T, t0, people, killer:K.id, herring:people[herring].id, clues:C, scenes, key:["presencia","motivo","objeto"],
+    intro:[["🎉",`${vName}, ${vJob}, celebra ${set.ev} en ${set.place}.`],[weapon.ico,`${hm(T)}. Encuentran el cuerpo en ${mRoom[0].toLowerCase()}.`],["🔒","Nadie entró ni salió. 4 personas dentro."],["🕵️","Tienes 12 horas para encontrar al culpable."]]};
+}
+function talk(C,p,k){
+  if(k==="where")return p.where;
+  if(k==="rel")return p.id===C.herring?"Teníamos nuestras diferencias, no lo niego.":`Era ${p.role.toLowerCase()} de la víctima. Me llevaba bien.`;
+  const c=k.slice(2);
+  if(p.id===C.killer)return {presencia:"Solo… pasé un momento. Había olvidado algo.",motivo:"¿Y eso qué tiene que ver? ¡Cualquiera tenía motivos!",objeto:"¡Eso no es mío! Alguien lo ha puesto ahí."}[c]||"No sé qué quiere que le diga.";
+  if(c===p.alibi)return "¿Lo ve? Estaba donde le dije.";
+  if(p.id===C.herring&&c==="despiste")return "Sí, teníamos problemas… ¡pero yo no he matado a nadie!";
+  return "No sé qué tiene que ver eso conmigo.";
+}
+
+/* ---------- día y guardado ---------- */
+const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+const EPOCH=new Date(2026,10,1);
+const caseNo=()=>Math.floor((new Date().setHours(0,0,0,0)-EPOCH)/864e5)+1;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let STATS=store.get("cdd_stats",{played:0,won:0,streak:0,best:0,last:0});
+const fresh=(seed,daily)=>({seed,daily,hrs:12,found:[],seen:[],asked:{},nerves:{},tab:"caso",open:null,who:null,ev:[],result:null,log:[],introDone:false});
+let S=store.get("cdd_game",null);
+if(!S||(S.daily&&S.seed!==today()))S=fresh(today(),true);
+let CASE=makeCase(S.seed);
+const save=()=>store.set("cdd_game",S);
 const $=s=>document.querySelector(s);
-let anim=null; // transient animation state, not saved
+const P=id=>CASE.people.find(p=>p.id===id);
+let anim=null;
 
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._);t._=setTimeout(()=>t.hidden=true,2000)}
-function spend(n){if(S.hrs<n){toast("⌛ Sin tiempo. ¡Toca acusar!");return false}S.hrs-=n;const c=$("#clock");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");return true}
+function spend(n,icon){if(S.hrs<n){toast("⌛ Sin tiempo. ¡Toca acusar!");return false}S.hrs-=n;S.log.push(icon);const c=$("#clock");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");return true}
 
 const TABS=[["caso","Caso","📁"],["escenas","Escenas","🔍"],["sospechosos","Interrogar","🗣️"],["tiempo","Pistas","🕰️"],["acusar","Acusar","⚖️"]];
-const face=(id,cls="")=>`<div class="face ${cls}" style="--c:${PEOPLE[id].c}">${PEOPLE[id].face}${(S.nerves[id]||0)>=2?'<span class="sweat">💧</span>':""}</div>`;
+const face=(id,cls="")=>{const p=P(id);return `<div class="face ${cls}" style="--c:${p.c}">${p.face}${(S.nerves[id]||0)>=2?'<span class="sweat">💧</span>':""}</div>`};
 
 function render(){
+  $("#caseno").textContent=S.daily?`Caso nº ${caseNo()} · ${new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"})}`:"Caso de práctica";
   $("#hrs").textContent=S.hrs;
   $("#ring").style.strokeDashoffset=94.2*(1-S.hrs/12);
   $("#nav").innerHTML=TABS.map(([id,l,i])=>`<button data-tab="${id}" aria-current="${S.tab===id}"><span class="i">${i}</span>${l}${id==="tiempo"&&S.found.length?`<span class="dot">${S.found.length}</span>`:""}</button>`).join("");
@@ -200,106 +232,111 @@ function render(){
 
 const V={
 caso(){
-  const delay=S.introDone?0:.55;
-  S.introDone=true;
-  return `<h2>El caso</h2>`+INTRO.map(([i,t],k)=>`<div class="panel" style="animation-delay:${k*delay}s"><span class="big">${i}</span><p>${t}</p></div>`).join("")+
-  `<div class="panel" style="animation-delay:${INTRO.length*delay}s;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;font-size:13px">
-     <div><div class="big" style="font-size:28px">🔍</div>Registrar<br><b>−2 h</b></div>
-     <div><div class="big" style="font-size:28px">🗣️</div>Preguntar<br><b>−1 h</b></div>
-     <div><div class="big" style="font-size:28px">⚖️</div>Acusar con<br><b>2 pruebas</b></div></div>
-   <button class="btn" data-tab="escenas" style="animation:pop .4s ${(INTRO.length+1)*delay}s both">¡A investigar!</button>`;
+  const dl=S.introDone?0:.55;S.introDone=true;
+  return `<div class="stats"><div><b>${STATS.streak}</b><span class="label">Racha 🔥</span></div><div><b>${STATS.won}/${STATS.played}</b><span class="label">Resueltos</span></div><div><b>${STATS.best}</b><span class="label">Mejor racha</span></div></div>`+
+  CASE.intro.map(([i,t],k)=>`<div class="panel" style="animation-delay:${k*dl}s"><span class="big">${i}</span><p>${t}</p></div>`).join("")+
+  `<div class="panel" style="animation-delay:${CASE.intro.length*dl}s;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;font-size:13px">
+     <div><div style="font-size:28px">🔍</div>Registrar<br><b>−2 h</b></div><div><div style="font-size:28px">🗣️</div>Preguntar<br><b>−1 h</b></div><div><div style="font-size:28px">⚖️</div>Acusar con<br><b>2 pruebas</b></div></div>
+   <button class="btn" data-tab="escenas" style="animation:pop .4s ${(CASE.intro.length+1)*dl}s both">¡A investigar!</button>`;
 },
 escenas(){
   if(anim&&anim.scene){
-    const s=SCENES.find(x=>x.id===anim.scene);
-    return `<h2>${s.name}</h2>
-      <div class="search"><span class="room">${s.ico}</span><span class="lens">🔍</span></div>
-      ${s.clues.map((c,k)=>`<div class="flip"><div class="inner clue" style="animation-delay:${1.3+k*.35}s"><span class="big">${CLUES[c].ico}</span><div><b>${CLUES[c].t}</b><span>${CLUES[c].d}</span></div></div></div>`).join("")}
+    const s=CASE.scenes.find(x=>x.id===anim.scene);
+    return `<h2>${s.name}</h2><div class="search"><span class="room">${s.ico}</span><span class="lens">🔍</span></div>
+      ${s.clues.map((c,k)=>`<div class="flip"><div class="inner clue" style="animation-delay:${1.3+k*.35}s"><span class="big">${CASE.clues[c].ico}</span><div><b>${CASE.clues[c].t}</b><span>${CASE.clues[c].d}</span></div></div></div>`).join("")}
       <button class="btn ghost" data-close style="animation:pop .3s ${1.4+s.clues.length*.35}s both">Volver a escenas</button>`;
   }
-  return `<h2>¿Dónde buscas?</h2><div class="grid">`+SCENES.map(s=>{const d=S.seen.includes(s.id);
+  return `<h2>¿Dónde buscas?</h2><div class="grid">`+CASE.scenes.map(s=>{const d=S.seen.includes(s.id);
     return `<button class="tile ${d?"done":""} ${s.wide?"wide":""}" data-scene="${s.id}"><span class="tag">${d?"✓":"−2 h"}</span><span class="big">${s.ico}</span><b>${s.name}</b></button>`}).join("")+`</div>`;
 },
 sospechosos(){
   if(S.open){
-    const id=S.open, p=PEOPLE[id], a=S.asked[id]||[], n=S.nerves[id]||0;
-    const last=a[a.length-1], line=last?say(id,last):`Hola, detective. ¿Qué quiere saber?`;
-    const lie=last&&last.startsWith("c:")&&id===CULPRIT;
+    const p=P(S.open),a=S.asked[p.id]||[],n=S.nerves[p.id]||0,last=a[a.length-1];
+    const line=last?talk(CASE,p,last):"Hola, detective. ¿Qué quiere saber?";
     return `<button class="btn ghost" data-back style="width:auto;align-self:flex-start;padding:8px 14px">← Volver</button>
-      <div class="stage">
-        ${face(id,"lg"+(anim&&anim.shake?" shake":""))}
+      <div class="stage">${face(p.id,"lg"+(anim&&anim.shake?" shake":""))}
         <b>${p.name} · <span style="color:var(--muted);font-weight:400">${p.role}</span></b>
-        <div class="nerves" style="max-width:180px" title="Nervios"><i style="width:${Math.min(100,n*34)}%"></i></div>
-        <div class="bubble ${lie?"lie":""}"><span id="type" class="caret" data-full="${line.replace(/"/g,"&quot;")}"></span></div>
+        <div class="nerves" style="max-width:180px"><i style="width:${Math.min(100,n*34)}%"></i></div>
+        <div class="bubble"><span id="type" class="caret" data-full="${line.replace(/"/g,"&quot;")}"></span></div>
         <div class="actions">
           <button class="act ${a.includes("where")?"used":""}" data-ask="where"><span class="big">📍</span>¿Dónde estabas?</button>
-          <button class="act ${a.includes("rel")?"used":""}" data-ask="rel"><span class="big">💔</span>¿Y con Julián?</button>
-        </div>
+          <button class="act ${a.includes("rel")?"used":""}" data-ask="rel"><span class="big">💔</span>¿Y con la víctima?</button></div>
         <div class="label" style="align-self:flex-start">Enseñar prueba · −1 h</div>
-        ${S.found.length?`<div class="evrow">${S.found.map(c=>`<button class="${a.includes("c:"+c)?"used":""}" data-ask="c:${c}"><span class="big">${CLUES[c].ico}</span>${CLUES[c].t}</button>`).join("")}</div>`:`<div class="label" style="align-self:flex-start">🔍 Busca pruebas primero</div>`}
+        ${S.found.length?`<div class="evrow">${S.found.map(c=>`<button class="${a.includes("c:"+c)?"used":""}" data-ask="c:${c}"><span class="big">${CASE.clues[c].ico}</span>${CASE.clues[c].t}</button>`).join("")}</div>`:`<div class="label" style="align-self:flex-start">🔍 Busca pruebas primero</div>`}
       </div>`;
   }
-  return `<h2>¿A quién interrogas?</h2><div class="suspects">`+Object.keys(PEOPLE).map(id=>`<button class="sus" data-sus="${id}">${face(id)}<b>${PEOPLE[id].name}</b><small>${PEOPLE[id].role}</small><div class="nerves"><i style="width:${Math.min(100,(S.nerves[id]||0)*34)}%"></i></div></button>`).join("")+`</div>`;
+  return `<h2>¿A quién interrogas?</h2><div class="suspects">`+CASE.people.map(p=>`<button class="sus" data-sus="${p.id}">${face(p.id)}<b>${p.name}</b><small>${p.role}</small><div class="nerves"><i style="width:${Math.min(100,(S.nerves[p.id]||0)*34)}%"></i></div></button>`).join("")+`</div>`;
 },
 tiempo(){
-  const segs=S.found.map(c=>CLUES[c].tl).filter(Boolean);
-  const rows=Object.keys(PEOPLE).map(id=>{
-    const mine=segs.filter(s=>s[0]===id);
-    return `<div class="r">${face(id,"mini")}<div class="bar">
-      ${mine.length?"":`<span class="q">? ? ?</span>`}
-      ${mine.map(([,f,t,i])=>`<span class="seg" style="left:${f/40*100}%;width:${(t-f)/40*100}%;background:${PEOPLE[id].c}">${i}</span>`).join("")}
-      <span class="death" style="left:75%"></span></div></div>`}).join("");
+  const segs=S.found.map(c=>CASE.clues[c].tl).filter(Boolean), W=40, x=m=>(m-CASE.t0)/W*100;
+  const rows=CASE.people.map(p=>{const mine=segs.filter(s=>s[0]===p.id);
+    return `<div class="r">${face(p.id,"mini")}<div class="bar">${mine.length?"":`<span class="q">? ? ?</span>`}
+      ${mine.map(([,f,t,i])=>`<span class="seg" style="left:${x(f)}%;width:${(t-f)/W*100}%;background:${p.c}">${i}</span>`).join("")}
+      <span class="death" style="left:${x(CASE.T)}%"></span></div></div>`}).join("");
   return `<h2>¿Dónde estaba cada uno?</h2>
-    <div class="tl"><div class="axis"><span>22:00</span><span>22:20</span><span style="color:var(--red)">☠️ 22:30</span><span>22:40</span></div>${rows}</div>
-    <div class="label">Pruebas (${S.found.length}/8)</div>
-    ${S.found.length?S.found.map(c=>`<div class="flip"><div class="inner clue" style="transform:none;animation:none;border-color:var(--line)"><span class="big">${CLUES[c].ico}</span><div><b>${CLUES[c].t}</b><span>${CLUES[c].d}</span></div></div></div>`).join(""):`<button class="btn ghost" data-tab="escenas">🔍 Ir a buscar pruebas</button>`}`;
+    <div class="tl"><div class="axis"><span>${hm(CASE.t0)}</span><span>${hm(CASE.t0+15)}</span><span style="color:var(--red)">☠️ ${hm(CASE.T)}</span><span>${hm(CASE.t0+W)}</span></div>${rows}</div>
+    <div class="label">Pruebas (${S.found.length}/9)</div>
+    ${S.found.length?S.found.map(c=>`<div class="flip"><div class="inner clue" style="transform:none;animation:none;border-color:var(--line)"><span class="big">${CASE.clues[c].ico}</span><div><b>${CASE.clues[c].t}</b><span>${CASE.clues[c].d}</span></div></div></div>`).join(""):`<button class="btn ghost" data-tab="escenas">🔍 Ir a buscar pruebas</button>`}`;
 },
 acusar(){
   return `<h2>¿Quién fue?</h2>
-    <div class="pickface">${Object.keys(PEOPLE).map(id=>`<button data-who="${id}" aria-pressed="${S.who===id}">${face(id)}${PEOPLE[id].name}</button>`).join("")}</div>
+    <div class="pickface">${CASE.people.map(p=>`<button data-who="${p.id}" aria-pressed="${S.who===p.id}">${face(p.id)}${p.name}</button>`).join("")}</div>
     <h2>Tus 2 pruebas <span class="label">${S.ev.length}/2</span></h2>
-    ${S.found.length?`<div class="evpick">${S.found.map(c=>`<button data-ev="${c}" aria-pressed="${S.ev.includes(c)}"><span class="big">${CLUES[c].ico}</span>${CLUES[c].t}</button>`).join("")}</div>`:`<div class="label">Aún no tienes pruebas</div>`}
-    <button class="btn" data-go ${S.who&&S.ev.length===2?"":"disabled"} style="background:var(--red);color:#fff">⚖️ ¡Acusar!</button>`;
+    ${S.found.length?`<div class="evpick">${S.found.map(c=>`<button data-ev="${c}" aria-pressed="${S.ev.includes(c)}"><span class="big">${CASE.clues[c].ico}</span>${CASE.clues[c].t}</button>`).join("")}</div>`:`<div class="label">Aún no tienes pruebas</div>`}
+    <button class="btn" data-go ${S.who&&S.ev.length===2?"":"disabled"} style="background:var(--red);color:#fff">⚖️ ¡Acusar!</button>
+    <div class="label" style="text-align:center">Solo tienes un intento</div>`;
 },
 };
-function say(id,k){const t=TALK[id];if(k==="where")return t.where;if(k==="rel")return t.rel;return t.c[k.slice(2)]||"No sé qué tiene que ver eso conmigo."}
-
+function shareText(){
+  const r=S.result;
+  return `🕵️ Caso del Día nº ${caseNo()}\n${r==="win"?"✅ Resuelto":r==="weak"?"🟨 Culpable sin pruebas":"❌ Fallido"} · ${S.hrs} h de sobra\n${S.log.join("")}\n🔥 Racha: ${STATS.streak}`;
+}
 function resultView(){
-  const r=S.result,win=r==="win";
-  if(win)setTimeout(confetti,500);
-  return `<div class="result">
-    ${face(CULPRIT,"lg")}
+  const r=S.result,win=r==="win",K=P(CASE.killer);
+  if(win&&anim&&anim.justEnded)setTimeout(confetti,500);
+  return `<div class="result">${face(K.id,"lg")}
     <div class="stamp" style="color:var(${win?"--ok":"--red"})">${win?"CASO CERRADO":"CASO FALLIDO"}</div>
-    <p>${win?`🍽️ 22:24 Lucía envenena la copa.<br>📜 Iba a perder la herencia.<br>🕰️ Te sobraron <b>${S.hrs} h</b>.`
-      :r==="weak"?`Era Lucía… pero tus pruebas no la sitúan en la escena ni muestran el motivo.<br>Sale libre.`
-      :`Acusaste a ${PEOPLE[S.who].name}, que es inocente.<br>El culpable sigue libre.`}</p>
-    <button class="btn" data-reset>🔁 Jugar otra vez</button></div>`;
+    <p>${win?`Fue ${K.name}. ${CASE.weapon.ico} A las ${hm(CASE.T-6)} entró en la escena del crimen.<br>Te sobraron <b>${S.hrs} h</b>.`
+      :r==="weak"?`Era ${K.name}… pero tus pruebas no bastan para el juez. Sale libre.`
+      :`${P(S.who).name} era inocente. El culpable era <b>${K.name}</b>.`}</p>
+    ${S.daily?`<div class="share" id="sharebox">${shareText()}</div>
+      <button class="btn" data-share>📋 Compartir resultado</button>
+      <div class="label">Próximo caso en</div><div class="count" id="count">--:--:--</div>`:""}
+    <button class="btn ghost" data-practice>🎲 Caso de práctica</button>
+    ${!S.daily?`<button class="btn ghost" data-daily>📅 Volver al caso del día</button>`:""}</div>`;
 }
 function confetti(){for(let i=0;i<30;i++){const e=document.createElement("span");e.className="confetti";e.textContent=["⭐","🎉","🔍","✨"][i%4];e.style.left=Math.random()*100+"vw";e.style.animationDuration=(1.8+Math.random()*1.5)+"s";e.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}}
-
 function typewrite(){const el=$("#type");if(!el)return;const full=el.dataset.full;let i=0;clearInterval(typewrite._);
   typewrite._=setInterval(()=>{el.textContent=full.slice(0,++i);if(i>=full.length){clearInterval(typewrite._);el.classList.remove("caret")}},28)}
+setInterval(()=>{const c=$("#count");if(!c)return;const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.max(0,(m-n)/1000|0);
+  c.textContent=[s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,"0")).join(":");if(s===0&&S.daily){S=fresh(today(),true);CASE=makeCase(S.seed);render()}},1000);
 
+function finish(){
+  const C=CASE;S.result=S.who!==C.killer?"lose":S.ev.every(c=>C.key.includes(c))?"win":"weak";
+  if(S.daily){const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})();
+    STATS.played++;if(S.result==="win"){STATS.won++;STATS.streak=STATS.last===yest||STATS.last===S.seed?STATS.streak+1:1;STATS.best=Math.max(STATS.best,STATS.streak)}else STATS.streak=0;
+    STATS.last=S.seed;store.set("cdd_stats",STATS)}
+  anim={justEnded:true};
+}
 document.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const d=b.dataset;anim=null;
   if(d.tab){S.tab=d.tab;S.open=null;$("#main").scrollTop=0}
-  else if(d.scene){
-    if(S.seen.includes(d.scene)){anim={scene:d.scene}}
-    else if(spend(2)){S.seen.push(d.scene);SCENES.find(s=>s.id===d.scene).clues.forEach(c=>S.found.includes(c)||S.found.push(c));anim={scene:d.scene}}
-  }
+  else if(d.scene){if(S.seen.includes(d.scene))anim={scene:d.scene};
+    else if(spend(2,"🔍")){S.seen.push(d.scene);CASE.scenes.find(s=>s.id===d.scene).clues.forEach(c=>S.found.includes(c)||S.found.push(c));anim={scene:d.scene}}}
   else if("close" in d){}
   else if(d.sus){S.open=d.sus}
   else if("back" in d){S.open=null}
-  else if(d.ask){
-    const a=(S.asked[S.open]??=[]);
-    if(a.includes(d.ask)){a.splice(a.indexOf(d.ask),1);a.push(d.ask)} // replay for free
-    else if(spend(1)){a.push(d.ask);
-      if(d.ask.startsWith("c:")&&S.open===CULPRIT&&KEY.includes(d.ask.slice(2))){S.nerves[S.open]=(S.nerves[S.open]||0)+1;anim={shake:true};navigator.vibrate?.(120)}}
-  }
+  else if(d.ask){const a=(S.asked[S.open]??=[]);
+    if(a.includes(d.ask)){a.splice(a.indexOf(d.ask),1);a.push(d.ask)}
+    else if(spend(1,"🗣️")){a.push(d.ask);
+      if(d.ask.startsWith("c:")&&S.open===CASE.killer&&CASE.key.includes(d.ask.slice(2))){S.nerves[S.open]=(S.nerves[S.open]||0)+1;anim={shake:true};navigator.vibrate?.(120)}
+      else if(S.open===CASE.herring&&d.ask==="c:despiste"){S.nerves[S.open]=(S.nerves[S.open]||0)+1;anim={shake:true}}}}
   else if(d.who){S.who=d.who}
   else if(d.ev){const i=S.ev.indexOf(d.ev);if(i>=0)S.ev.splice(i,1);else if(S.ev.length<2)S.ev.push(d.ev);else toast("Solo 2 pruebas")}
-  else if("go" in d){S.result=S.who!==CULPRIT?"lose":S.ev.every(c=>KEY.includes(c))?"win":"weak"}
-  else if("reset" in d){S=fresh()}
+  else if("go" in d){finish()}
+  else if("share" in d){const t=shareText();navigator.clipboard?.writeText(t).then(()=>toast("¡Copiado! Pégalo donde quieras"),()=>{getSelection().selectAllChildren($("#sharebox"));toast("Mantén pulsado para copiar")})??(getSelection().selectAllChildren($("#sharebox")),toast("Mantén pulsado para copiar"));return}
+  else if("practice" in d){S=fresh(Math.floor(Math.random()*1e9),false);CASE=makeCase(S.seed)}
+  else if("daily" in d){S=fresh(today(),true);CASE=makeCase(S.seed)}
   else return;
   render();typewrite();
 });
