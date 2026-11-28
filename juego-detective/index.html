@@ -2,94 +2,110 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Special+Elite&family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
 <style>
-/* Layout: one-screen mobile game — header with case number + hours, animated stage, bottom tab bar */
+/* Layout: one-screen mobile game — header (case no, lang, sound, clock), animated stage, bottom tab bar */
 :root{
-  --bg:#14171c; --paper:#1f242c; --paper2:#272d37; --line:#353d49; --fg:#ece6da; --muted:#9aa1ab;
+  --bg:#13161b; --paper:#1f242c; --paper2:#272d37; --line:#353d49; --fg:#ece6da; --muted:#9aa1ab;
   --accent:#e0aa45; --red:#d65a40; --ok:#72b884;
   --display:"Special Elite","Courier New",monospace;
-  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,"PingFang SC","Hiragino Sans","Noto Sans CJK SC",sans-serif;
   --mono:"IBM Plex Mono",ui-monospace,monospace;
   color-scheme:dark;
 }
 html,body{height:100%}
-body{background:radial-gradient(120% 80% at 50% 0%,#1d222a 0%,var(--bg) 60%);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden}
-header{padding-block:12px 10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-family:var(--display);font-size:21px;margin:0;font-weight:400;color:var(--accent)}
-.clock{display:flex;align-items:center;gap:8px;font-family:var(--mono)}
-.clock svg{width:34px;height:34px}
-.clock b{font-size:20px}
+body{background:radial-gradient(120% 80% at 50% 0%,#1d222a 0%,var(--bg) 60%);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;display:flex;flex-direction:column;overflow:hidden;position:relative}
+body::after{content:"";position:fixed;inset:-50% 0 0;pointer-events:none;opacity:.07;background:repeating-linear-gradient(100deg,transparent 0 22px,#cfd8e6 22px 23px,transparent 23px 61px);animation:rain .7s linear infinite;z-index:0}
+@keyframes rain{to{transform:translate(-14px,60px)}}
+header,main,nav{position:relative;z-index:1}
+header{padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-family:var(--display);font-size:20px;margin:0;font-weight:400;color:var(--accent);white-space:nowrap}
+.hright{display:flex;align-items:center;gap:6px}
+.ib{width:36px;height:36px;border-radius:50%;background:var(--paper);border:1px solid var(--line);font-size:17px;display:grid;place-items:center}
+.clock{display:flex;align-items:center;gap:6px;font-family:var(--mono)}
+.clock svg{width:32px;height:32px}
+.clock b{font-size:19px}
 .clock.bump{animation:bump .5s}
 @keyframes bump{30%{transform:scale(1.25);color:var(--red)}}
 main{flex:1;overflow-y:auto;padding-block:16px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.wrap.enter{animation:enter .35s ease}
+@keyframes enter{from{opacity:0;transform:translateX(18px)}}
 h2{font-family:var(--display);font-weight:400;font-size:22px;margin:0}
-.label{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.label{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-button:active{transform:scale(.97)}
+button:active{transform:scale(.96)}
 .btn{background:var(--accent);color:#1a1408;font-weight:700;padding:14px 16px;border-radius:10px;text-align:center;width:100%}
 .btn.ghost{background:var(--paper);color:var(--fg);border:1px solid var(--line)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.pulse{animation:pulse 1.6s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(224,170,69,.18)}}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
 .stats div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
 .stats b{display:block;font-size:22px;font-family:var(--mono);font-variant-numeric:tabular-nums}
 .panel{background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:16px;display:flex;gap:14px;align-items:center;opacity:0;transform:translateY(14px) rotate(-1deg);animation:pop .5s forwards}
 .panel:nth-child(even){transform:translateY(14px) rotate(1deg)}
-.panel .big{font-size:42px;flex:none}
+.panel .big{font-size:42px;flex:none;animation:wob 3s ease-in-out infinite}
 .panel p{margin:0;font-size:17px;font-weight:600}
 @keyframes pop{to{opacity:1;transform:none}}
+@keyframes wob{50%{transform:rotate(-8deg) scale(1.08)}}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.tile{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;min-height:122px;justify-content:center;text-align:center}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative;min-height:122px;justify-content:center;text-align:center;opacity:0;animation:pop .4s forwards}
 .tile .big{font-size:44px;transition:transform .2s}
-.tile:hover .big{transform:scale(1.1) rotate(-4deg)}
+.tile:hover .big{transform:scale(1.15) rotate(-6deg)}
 .tile b{font-size:14px}
 .tile .tag{position:absolute;top:8px;right:8px;font-family:var(--mono);font-size:11px;padding:1px 7px;border-radius:99px;background:var(--paper2);color:var(--muted)}
-.tile.done{opacity:.55}
+.tile.done{opacity:.55;animation:none}
 .tile.done .tag{background:var(--ok);color:#0e1a11}
 .tile.wide{grid-column:span 2}
-.search{position:relative;height:200px;border-radius:14px;background:var(--paper);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
-.search .room{font-size:90px;filter:brightness(.5)}
-.search .lens{position:absolute;font-size:56px;animation:sweep 1.4s ease-in-out forwards}
+.search{position:relative;height:200px;border-radius:14px;background:radial-gradient(circle at 50% 50%,#2a313c,var(--paper));border:1px solid var(--line);overflow:hidden;display:grid;place-items:center}
+.search .room{font-size:90px;filter:brightness(.45);animation:reveal 1.4s forwards}
+@keyframes reveal{to{filter:brightness(1)}}
+.search .lens{position:absolute;font-size:56px;animation:sweep 1.4s ease-in-out forwards;filter:drop-shadow(0 0 18px rgba(224,170,69,.6))}
 @keyframes sweep{0%{left:-20%;top:60%}35%{left:65%;top:15%}70%{left:20%;top:30%}100%{left:42%;top:35%;transform:scale(1.6);opacity:0}}
 .flip{perspective:800px}
 .flip .inner{background:var(--paper2);border:1px solid var(--accent);border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;transform:rotateY(90deg);animation:flipin .5s forwards}
 @keyframes flipin{to{transform:none}}
 .flip .big{font-size:34px;flex:none}
+.clue{min-width:0}
 .clue b{display:block}
 .clue span{font-size:14px;color:var(--muted)}
 .clue span strong{color:var(--fg)}
 .suspects{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.sus{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px}
-.face{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:var(--paper2);border:3px solid var(--c,var(--line));position:relative;flex:none}
+.sus{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0;animation:pop .4s forwards}
+.face{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:44px;background:var(--paper2);border:3px solid var(--c,var(--line));position:relative;flex:none;animation:bob 2.6s ease-in-out infinite}
 .face.lg{width:110px;height:110px;font-size:66px}
 .face.shake{animation:shake .5s}
+.face.talk{animation:talk .25s 6}
 .face .sweat{position:absolute;right:4px;top:6px;font-size:22px;animation:drip 1.4s infinite}
-@keyframes shake{20%,60%{transform:translateX(-7px) rotate(-4deg)}40%,80%{transform:translateX(7px) rotate(4deg)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes talk{50%{transform:scale(1.05,.95)}}
+@keyframes shake{20%,60%{transform:translateX(-8px) rotate(-5deg)}40%,80%{transform:translateX(8px) rotate(5deg)}}
 @keyframes drip{50%{transform:translateY(6px)}}
 .sus b{font-size:14px}
 .sus small{color:var(--muted);font-size:12px}
 .nerves{width:100%;max-width:120px;height:6px;background:var(--paper2);border-radius:9px;overflow:hidden}
 .nerves i{display:block;height:100%;background:linear-gradient(90deg,var(--ok),var(--accent),var(--red));transition:width .6s}
 .stage{display:flex;flex-direction:column;align-items:center;gap:10px}
-.bubble{background:var(--fg);color:#16130d;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:600;position:relative;min-height:52px;width:100%}
+.bubble{background:var(--fg);color:#16130d;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:600;position:relative;min-height:52px;width:100%;animation:pop .3s}
 .bubble::before{content:"";position:absolute;top:-10px;left:50%;margin-left:-10px;border:10px solid transparent;border-top:0;border-bottom-color:var(--fg)}
 .caret::after{content:"▍";animation:blink .7s infinite}
 @keyframes blink{50%{opacity:0}}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
-.act{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600}
+.act{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600;text-align:center}
 .act .big{font-size:26px}
 .used{opacity:.4}
 .evrow{display:flex;gap:8px;overflow-x:auto;width:100%;padding-bottom:4px}
 .evrow button,.evpick button{flex:none;background:var(--paper);border:2px solid var(--line);border-radius:12px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;line-height:1.2;text-align:center}
-.evrow button{width:78px}
+.evrow button{width:80px}
 .evrow .big,.evpick .big{font-size:26px}
 .tl{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .tl .r{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}
 .tl .bar{position:relative;height:30px;background:var(--paper2);border-radius:8px}
-.tl .seg{position:absolute;top:3px;bottom:3px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;transform-origin:left;animation:grow .6s;overflow:hidden}
+.tl .seg{position:absolute;top:3px;bottom:3px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;transform-origin:left;animation:grow .7s cubic-bezier(.3,1.4,.5,1);overflow:hidden}
 @keyframes grow{from{transform:scaleX(0)}}
 .tl .q{color:var(--muted);font-family:var(--mono);font-size:12px;position:absolute;inset:0;display:grid;place-items:center}
-.tl .death{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red)}
+.tl .death{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red);box-shadow:0 0 8px var(--red);animation:flick 2s infinite}
+@keyframes flick{50%{opacity:.5}}
 .tl .axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:52px;font-variant-numeric:tabular-nums}
 .tl .mini{width:40px;height:40px;font-size:24px;border-width:2px}
 .pickface{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -99,244 +115,339 @@ button:active{transform:scale(.97)}
 .evpick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .evpick button[aria-pressed="true"]{border-color:var(--accent);background:#2b2818}
 .result{text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:12px}
-.stamp{font-family:var(--display);font-size:32px;padding:10px 18px;border:4px solid currentColor;border-radius:6px;animation:stamp .6s cubic-bezier(.2,1.6,.4,1) both}
+.stamp{font-family:var(--display);font-size:30px;padding:10px 18px;border:4px solid currentColor;border-radius:6px;animation:stamp .6s .3s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes stamp{from{transform:scale(3) rotate(-20deg);opacity:0}to{transform:rotate(-6deg);opacity:1}}
 .result p{font-size:16px;font-weight:600;margin:0}
 .share{font-family:var(--mono);background:var(--paper);border:1px dashed var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;user-select:all;width:100%;text-align:left;font-size:13px}
 .count{font-family:var(--mono);font-size:26px;font-variant-numeric:tabular-nums;color:var(--accent)}
-.confetti{position:fixed;top:-20px;font-size:22px;animation:fall linear forwards;pointer-events:none}
+.fx{position:fixed;font-size:30px;pointer-events:none;z-index:9;transition:transform .8s cubic-bezier(.5,-.3,.6,1),opacity .8s}
+.confetti{position:fixed;top:-20px;font-size:22px;animation:fall linear forwards;pointer-events:none;z-index:9}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--accent);color:#1a1408;padding:10px 16px;border-radius:10px;font-weight:700;max-width:90vw;text-align:center;z-index:5}
+.flash{position:fixed;inset:0;background:#fff;pointer-events:none;z-index:8;animation:flash .35s forwards}
+@keyframes flash{from{opacity:.35}to{opacity:0}}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--accent);color:#1a1408;padding:10px 16px;border-radius:10px;font-weight:700;max-width:90vw;text-align:center;z-index:10}
+.sheet{position:fixed;inset:0;background:rgba(5,6,8,.7);z-index:11;display:flex;align-items:flex-end;justify-content:center}
+.sheet .box{background:var(--paper);border-top:1px solid var(--line);border-radius:18px 18px 0 0;width:100%;max-width:560px;padding:18px max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:8px;animation:up .25s}
+@keyframes up{from{transform:translateY(100%)}}
+.sheet .box button{padding:12px;border-radius:10px;border:1px solid var(--line);text-align:left;font-size:16px}
+.sheet .box button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 nav{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:var(--paper);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-nav button{padding:8px 2px 10px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-nav button .i{font-size:22px;line-height:1;filter:grayscale(1) opacity(.6)}
+nav button{padding:8px 2px 10px;font-size:11px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;min-width:0}
+nav button .i{font-size:22px;line-height:1;filter:grayscale(1) opacity(.6);transition:transform .2s}
 nav button[aria-current="true"]{color:var(--accent)}
-nav button[aria-current="true"] .i{filter:none}
-nav .dot{position:absolute;top:4px;right:22%;background:var(--red);color:#fff;font-size:10px;border-radius:99px;padding:0 5px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important}}
+nav button[aria-current="true"] .i{filter:none;transform:translateY(-2px) scale(1.12)}
+nav button.got .i{animation:gotit .5s}
+@keyframes gotit{50%{transform:scale(1.5)}}
+nav .dot{position:absolute;top:4px;right:20%;background:var(--red);color:#fff;font-size:10px;border-radius:99px;padding:0 5px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 </style>
 
 <header>
-  <div><div class="label" id="caseno">Caso del día</div><h1>Caso del Día</h1></div>
-  <div class="clock" id="clock"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" stroke-dasharray="94.2" style="transition:stroke-dashoffset .6s"/></svg><div><b id="hrs">12</b><span class="label"> h</span></div></div>
+  <div style="min-width:0"><div class="label" id="caseno"></div><h1 id="apptitle">Caso del Día</h1></div>
+  <div class="hright">
+    <button class="ib" id="langbtn" aria-label="Language">🌐</button>
+    <button class="ib" id="sndbtn" aria-label="Sound">🔊</button>
+    <div class="clock" id="clock"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="ring" cx="18" cy="18" r="15" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" transform="rotate(-90 18 18)" stroke-dasharray="94.2" style="transition:stroke-dashoffset .6s"/></svg><b id="hrs">12</b></div>
+  </div>
 </header>
 <main id="main"><div class="wrap" id="view"></div></main>
 <nav id="nav"></nav>
 <div class="toast" id="toast" hidden></div>
+<div class="sheet" id="sheet" hidden><div class="box" id="sheetbox"></div></div>
 
 <script>
-/* ---------- generador de casos ---------- */
-function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const SETTINGS=[
-  {ev:"la cena de cumpleaños", place:"su finca de Aranjuez", rooms:[["Biblioteca","📚"],["Sala de cámaras","📹"],["Despacho","🗄️"],["Jardín","🌳"],["Habitaciones","🛏️"]], spots:[["el invernadero","🌿"],["la bodega","🍷"],["la cocina","🍳"],["el salón","🛋️"]]},
-  {ev:"la fiesta a bordo", place:"su yate en Marbella", rooms:[["Camarote principal","🛳️"],["Puente de mando","📹"],["Salón","🥂"],["Cubierta","⚓"],["Camarotes","🛏️"]], spots:[["la sala de máquinas","⚙️"],["el bar","🍸"],["la cocina","🍳"],["la popa","🌊"]]},
-  {ev:"la gala benéfica", place:"el Hotel Imperial", rooms:[["Suite 507","🏨"],["Recepción","📹"],["Oficina del gerente","🗄️"],["Spa","🧖"],["Habitaciones","🛏️"]], spots:[["el gimnasio","🏋️"],["el bar","🍸"],["el restaurante","🍽️"],["la terraza","🌃"]]},
-  {ev:"el estreno", place:"el Teatro Real", rooms:[["Camerino","🎭"],["Cabina de control","📹"],["Despacho del director","🗄️"],["Escenario","🎬"],["Vestuarios","👗"]], spots:[["el foso","🎻"],["el palco","🎟️"],["la cafetería","☕"],["la calle","🚬"]]},
-];
-const VICTIMS=[["Julián Ferrer","bodeguero"],["Carmen Olmedo","joyera"],["Ricardo Sanz","banquero"],["Beatriz Lago","actriz"],["Óscar Medina","constructor"],["Isabel Roig","editora"],["Gonzalo Peña","cirujano"],["Teresa Vidal","diseñadora"]];
-const NAMES={f:["Elena","Lucía","Marta","Paula","Rocío","Sofía","Inés","Clara","Nuria","Alba"],m:["Marcos","Tomás","Diego","Andrés","Raúl","Hugo","Javier","Pablo","Iván","Sergio"]};
+/* =================== TEXTOS (7 idiomas) =================== */
+const L={
+es:{name:"Español",ui:{title:"Caso del Día",caseNo:"Caso nº {n} de 80",practice:"Caso de práctica",tabs:["Caso","Escenas","Interrogar","Pistas","Acusar"],streak:"Racha",solved:"Resueltos",best:"Mejor",search:"Registrar",ask:"Preguntar",accuse2:"Acusar con 2 pruebas",start:"¡A investigar!",whereSearch:"¿Dónde buscas?",backScenes:"Volver a escenas",who:"¿A quién interrogas?",back:"← Volver",askWhere:"¿Dónde estabas?",askRel:"¿Y con la víctima?",show:"Enseñar prueba · −1 h",findFirst:"🔍 Busca pruebas primero",timeline:"¿Dónde estaba cada uno?",clues:"Pruebas",goFind:"🔍 Ir a buscar pruebas",whoWas:"¿Quién fue?",your2:"Tus 2 pruebas",accuse:"⚖️ ¡Acusar!",oneTry:"Solo tienes un intento",only2:"Solo 2 pruebas",noTime:"⌛ Sin tiempo. ¡Toca acusar!",closed:"CASO CERRADO",failed:"CASO FALLIDO",win:"Fue {n}. A las {t} entró en {r}.<br>Te sobraron <b>{h} h</b>.",weak:"Era {n}… pero tus pruebas no bastan. Sale libre.",lose:"{w} era inocente. El culpable era <b>{n}</b>.",share:"📋 Compartir resultado",nextIn:"Próximo caso en",practiceBtn:"🎲 Caso de práctica",dailyBtn:"📅 Volver al caso del día",copied:"¡Copiado! Pégalo donde quieras",hold:"Mantén pulsado para copiar",sWin:"✅ Resuelto",sWeak:"🟨 Culpable sin pruebas",sLose:"❌ Fallido",spare:"{h} h de sobra",lang:"Idioma",found:"¡Pista nueva!"},
+ intro:["{v} ({job}) celebra {ev} en {place}.","{t} · Encuentran el cuerpo · {r}","Nadie entró ni salió. Hay 4 sospechosos.","Tienes 12 horas para encontrar al culpable."],
+ ct:{forensic:"Forense",weapon:"Arma",camera:"Cámara",bag:"Cosas de {n}",alibi:["Cámara","Teléfono","Testigo"]},
+ d:{hello:"Hola, detective. ¿Qué quiere saber?",wTrue:"Estaba en: {s}. Pregunte si quiere.",wLie:"Estaba en: {s}. No me moví.",rel:"Me llevaba bien con la víctima.",relH:"Teníamos nuestras diferencias, no lo niego.",kp:"Solo… pasé un momento. Había olvidado algo.",km:"¡Cualquiera tenía motivos!",ki:"¡Eso no es mío! Alguien lo puso ahí.",gen:"No sé qué tiene que ver eso conmigo.",ok:"¿Lo ve? Estaba donde le dije.",hd:"Teníamos problemas… ¡pero yo no maté a nadie!"},
+ set:[["una cena de cumpleaños","una finca",["Biblioteca","Cámaras","Despacho","Jardín","Habitaciones"],["Invernadero","Bodega","Cocina","Salón"]],["una fiesta","un yate",["Camarote","Puente","Salón","Cubierta","Camarotes"],["Máquinas","Bar","Cocina","Popa"]],["una gala","un hotel",["Suite 507","Recepción","Gerencia","Spa","Habitaciones"],["Gimnasio","Bar","Restaurante","Terraza"]],["un estreno","un teatro",["Camerino","Cabina","Dirección","Escenario","Vestuarios"],["Foso","Palco","Cafetería","Calle"]],["un viaje","un tren nocturno",["Coche 3","Revisor","Vagón privado","Restaurante","Literas"],["Bar","Coche 1","Plataforma","Equipajes"]],["una inauguración","un museo",["Sala egipcia","Seguridad","Dirección","Patio","Almacén"],["Tienda","Cafetería","Pinacoteca","Entrada"]]],
+ jobs:["bodeguero","joyera","banquero","actriz","constructor","editora","cirujano","diseñadora"],
+ roles:[["Pareja","Pareja"],["Sobrina","Sobrino"],["Socia","Socio"],["Asistente","Asistente"],["Hija","Hijo"],["Abogada","Abogado"],["Cocinera","Cocinero"],["Hermana","Hermano"]],
+ w:[["Veneno","Copa con cianuro","Frasco de insecticida"],["Golpe","Candelabro manchado","Guantes con sangre"],["Arma blanca","Abrecartas limpiado","Camisa salpicada"],["Estrangulamiento","Pañuelo roto","Fibras del pañuelo"],["Golpe","Estatuilla rota","Polvo de mármol en la ropa"]],
+ m:[["Notario","Iba a <strong>desheredar a {n}</strong>"],["Deuda","{n} le debía <strong>200.000 €</strong>"],["Chantaje","Chantajeaba a <strong>{n}</strong> con fotos"],["Despido","Iba a <strong>despedir a {n}</strong>"],["Celos","{n} halló <strong>una carta de amor</strong>"]]},
+en:{name:"English",ui:{title:"Case of the Day",caseNo:"Case {n} of 80",practice:"Practice case",tabs:["Case","Scenes","Question","Clues","Accuse"],streak:"Streak",solved:"Solved",best:"Best",search:"Search",ask:"Question",accuse2:"Accuse with 2 clues",start:"Start investigating!",whereSearch:"Where do you search?",backScenes:"Back to scenes",who:"Who do you question?",back:"← Back",askWhere:"Where were you?",askRel:"And the victim?",show:"Show a clue · −1 h",findFirst:"🔍 Find clues first",timeline:"Where was everyone?",clues:"Clues",goFind:"🔍 Go find clues",whoWas:"Who did it?",your2:"Your 2 clues",accuse:"⚖️ Accuse!",oneTry:"You only get one try",only2:"Only 2 clues",noTime:"⌛ Out of time. Make your accusation!",closed:"CASE CLOSED",failed:"CASE FAILED",win:"It was {n}. At {t} they entered the {r}.<br>You had <b>{h} h</b> to spare.",weak:"It was {n}… but your evidence isn't enough. They walk free.",lose:"{w} was innocent. The killer was <b>{n}</b>.",share:"📋 Share result",nextIn:"Next case in",practiceBtn:"🎲 Practice case",dailyBtn:"📅 Back to today's case",copied:"Copied! Paste it anywhere",hold:"Long-press to copy",sWin:"✅ Solved",sWeak:"🟨 Right suspect, weak evidence",sLose:"❌ Failed",spare:"{h} h to spare",lang:"Language",found:"New clue!"},
+ intro:["{v} ({job}) is hosting {ev} on {place}.","{t} · The body is found · {r}","No one came in or out. 4 suspects.","You have 12 hours to find the killer."],
+ ct:{forensic:"Coroner",weapon:"Weapon",camera:"Camera",bag:"{n}'s things",alibi:["Camera","Phone","Witness"]},
+ d:{hello:"Hello, detective. What do you want to know?",wTrue:"I was in: {s}. Ask around.",wLie:"I was in: {s}. I never left.",rel:"I got on well with the victim.",relH:"We had our differences, I won't deny it.",kp:"I just… stopped by. I'd forgotten something.",km:"Anyone could have a motive!",ki:"That's not mine! Someone planted it.",gen:"I don't see what that has to do with me.",ok:"See? I was where I said.",hd:"We had problems… but I didn't kill anyone!"},
+ set:[["a birthday dinner","a country estate",["Library","Cameras","Study","Garden","Bedrooms"],["Greenhouse","Wine cellar","Kitchen","Lounge"]],["a party","a yacht",["Master cabin","Bridge","Saloon","Deck","Cabins"],["Engine room","Bar","Galley","Stern"]],["a gala","a hotel",["Suite 507","Reception","Manager's office","Spa","Rooms"],["Gym","Bar","Restaurant","Terrace"]],["a premiere","a theatre",["Dressing room","Booth","Director's office","Stage","Wardrobe"],["Orchestra pit","Box","Café","Street"]],["a journey","a night train",["Car 3","Conductor","Private car","Dining car","Sleepers"],["Bar","Car 1","Platform","Luggage"]],["an opening","a museum",["Egyptian hall","Security","Director's office","Courtyard","Storeroom"],["Shop","Café","Gallery","Entrance"]]],
+ jobs:["winemaker","jeweller","banker","actress","builder","publisher","surgeon","designer"],
+ roles:[["Partner","Partner"],["Niece","Nephew"],["Business partner","Business partner"],["Assistant","Assistant"],["Daughter","Son"],["Lawyer","Lawyer"],["Cook","Cook"],["Sister","Brother"]],
+ w:[["Poison","Glass with cyanide","Bottle of pesticide"],["Blow","Stained candlestick","Bloody gloves"],["Stabbing","Wiped letter opener","Spattered shirt"],["Strangling","Torn scarf","Scarf fibres"],["Blow","Broken statuette","Marble dust on clothes"]],
+ m:[["Notary","Was about to <strong>disinherit {n}</strong>"],["Debt","{n} owed <strong>€200,000</strong>"],["Blackmail","Was blackmailing <strong>{n}</strong> with photos"],["Firing","Was going to <strong>fire {n}</strong>"],["Jealousy","{n} found <strong>a love letter</strong>"]]},
+pt:{name:"Português",ui:{title:"Caso do Dia",caseNo:"Caso nº {n} de 80",practice:"Caso de treino",tabs:["Caso","Cenas","Interrogar","Pistas","Acusar"],streak:"Sequência",solved:"Resolvidos",best:"Melhor",search:"Revistar",ask:"Perguntar",accuse2:"Acusar com 2 provas",start:"Investigar!",whereSearch:"Onde vais procurar?",backScenes:"Voltar às cenas",who:"Quem vais interrogar?",back:"← Voltar",askWhere:"Onde estavas?",askRel:"E com a vítima?",show:"Mostrar prova · −1 h",findFirst:"🔍 Procura provas primeiro",timeline:"Onde estava cada um?",clues:"Provas",goFind:"🔍 Procurar provas",whoWas:"Quem foi?",your2:"As tuas 2 provas",accuse:"⚖️ Acusar!",oneTry:"Só tens uma tentativa",only2:"Só 2 provas",noTime:"⌛ Sem tempo. Hora de acusar!",closed:"CASO ENCERRADO",failed:"CASO FALHADO",win:"Foi {n}. Às {t} entrou em {r}.<br>Sobraram <b>{h} h</b>.",weak:"Era {n}… mas as provas não chegam. Fica em liberdade.",lose:"{w} era inocente. O culpado era <b>{n}</b>.",share:"📋 Partilhar resultado",nextIn:"Próximo caso em",practiceBtn:"🎲 Caso de treino",dailyBtn:"📅 Voltar ao caso do dia",copied:"Copiado! Cola onde quiseres",hold:"Mantém premido para copiar",sWin:"✅ Resolvido",sWeak:"🟨 Culpado sem provas",sLose:"❌ Falhado",spare:"{h} h de sobra",lang:"Idioma",found:"Nova pista!"},
+ intro:["{v} ({job}) celebra {ev} em {place}.","{t} · Encontram o corpo · {r}","Ninguém entrou nem saiu. 4 suspeitos.","Tens 12 horas para encontrar o culpado."],
+ ct:{forensic:"Legista",weapon:"Arma",camera:"Câmara",bag:"Coisas de {n}",alibi:["Câmara","Telefone","Testemunha"]},
+ d:{hello:"Olá, detetive. O que quer saber?",wTrue:"Estava em: {s}. Pergunte a quem quiser.",wLie:"Estava em: {s}. Não saí de lá.",rel:"Dava-me bem com a vítima.",relH:"Tínhamos as nossas diferenças, não nego.",kp:"Só… passei lá um momento. Tinha-me esquecido de algo.",km:"Qualquer um tinha motivos!",ki:"Isso não é meu! Alguém o pôs lá.",gen:"Não sei o que isso tem a ver comigo.",ok:"Vê? Estava onde disse.",hd:"Tínhamos problemas… mas eu não matei ninguém!"},
+ set:[["um jantar de aniversário","uma quinta",["Biblioteca","Câmaras","Escritório","Jardim","Quartos"],["Estufa","Adega","Cozinha","Sala"]],["uma festa","um iate",["Camarote","Ponte","Salão","Convés","Cabines"],["Máquinas","Bar","Cozinha","Popa"]],["uma gala","um hotel",["Suíte 507","Receção","Gerência","Spa","Quartos"],["Ginásio","Bar","Restaurante","Terraço"]],["uma estreia","um teatro",["Camarim","Cabine","Direção","Palco","Guarda-roupa"],["Fosso","Camarote","Café","Rua"]],["uma viagem","um comboio noturno",["Carruagem 3","Revisor","Carruagem privada","Restaurante","Beliches"],["Bar","Carruagem 1","Plataforma","Bagagens"]],["uma inauguração","um museu",["Sala egípcia","Segurança","Direção","Pátio","Armazém"],["Loja","Café","Pinacoteca","Entrada"]]],
+ jobs:["vinicultor","joalheira","banqueiro","atriz","construtor","editora","cirurgião","designer"],
+ roles:[["Companheira","Companheiro"],["Sobrinha","Sobrinho"],["Sócia","Sócio"],["Assistente","Assistente"],["Filha","Filho"],["Advogada","Advogado"],["Cozinheira","Cozinheiro"],["Irmã","Irmão"]],
+ w:[["Veneno","Copo com cianeto","Frasco de inseticida"],["Pancada","Castiçal manchado","Luvas com sangue"],["Arma branca","Corta-papéis limpo","Camisa salpicada"],["Estrangulamento","Lenço rasgado","Fibras do lenço"],["Pancada","Estatueta partida","Pó de mármore na roupa"]],
+ m:[["Notário","Ia <strong>deserdar {n}</strong>"],["Dívida","{n} devia <strong>200.000 €</strong>"],["Chantagem","Chantageava <strong>{n}</strong> com fotos"],["Despedimento","Ia <strong>despedir {n}</strong>"],["Ciúmes","{n} encontrou <strong>uma carta de amor</strong>"]]},
+fr:{name:"Français",ui:{title:"Enquête du Jour",caseNo:"Affaire n° {n} sur 80",practice:"Affaire d'entraînement",tabs:["Affaire","Lieux","Interroger","Indices","Accuser"],streak:"Série",solved:"Résolues",best:"Record",search:"Fouiller",ask:"Interroger",accuse2:"Accuser avec 2 preuves",start:"Enquêter !",whereSearch:"Où fouilles-tu ?",backScenes:"Retour aux lieux",who:"Qui interroges-tu ?",back:"← Retour",askWhere:"Où étiez-vous ?",askRel:"Et la victime ?",show:"Montrer une preuve · −1 h",findFirst:"🔍 Trouve d'abord des preuves",timeline:"Où était chacun ?",clues:"Preuves",goFind:"🔍 Chercher des preuves",whoWas:"Qui est coupable ?",your2:"Tes 2 preuves",accuse:"⚖️ Accuser !",oneTry:"Un seul essai",only2:"2 preuves seulement",noTime:"⌛ Plus de temps. Accuse !",closed:"AFFAIRE CLASSÉE",failed:"ÉCHEC",win:"C'était {n}. À {t}, entrée dans : {r}.<br>Il te restait <b>{h} h</b>.",weak:"C'était {n}… mais tes preuves ne suffisent pas. Libéré·e.",lose:"{w} était innocent·e. Le coupable : <b>{n}</b>.",share:"📋 Partager le résultat",nextIn:"Prochaine affaire dans",practiceBtn:"🎲 Affaire d'entraînement",dailyBtn:"📅 Retour à l'affaire du jour",copied:"Copié ! Colle-le où tu veux",hold:"Appui long pour copier",sWin:"✅ Résolue",sWeak:"🟨 Bon suspect, preuves faibles",sLose:"❌ Échec",spare:"{h} h d'avance",lang:"Langue",found:"Nouvel indice !"},
+ intro:["{v} ({job}) organise {ev} dans {place}.","{t} · On découvre le corps · {r}","Personne n'est entré ni sorti. 4 suspects.","Tu as 12 heures pour trouver le coupable."],
+ ct:{forensic:"Légiste",weapon:"Arme",camera:"Caméra",bag:"Affaires de {n}",alibi:["Caméra","Téléphone","Témoin"]},
+ d:{hello:"Bonjour, inspecteur. Que voulez-vous savoir ?",wTrue:"J'étais ici : {s}. Demandez autour de vous.",wLie:"J'étais ici : {s}. Je n'ai pas bougé.",rel:"Je m'entendais bien avec la victime.",relH:"Nous avions nos différends, je ne le nie pas.",kp:"Je… suis juste passé·e. J'avais oublié quelque chose.",km:"Tout le monde avait un mobile !",ki:"Ce n'est pas à moi ! On l'a mis là.",gen:"Je ne vois pas le rapport avec moi.",ok:"Vous voyez ? J'étais là où je l'ai dit.",hd:"On avait des problèmes… mais je n'ai tué personne !"},
+ set:[["un dîner d'anniversaire","un domaine",["Bibliothèque","Caméras","Bureau","Jardin","Chambres"],["Serre","Cave","Cuisine","Salon"]],["une fête","un yacht",["Cabine principale","Passerelle","Salon","Pont","Cabines"],["Machines","Bar","Cuisine","Poupe"]],["un gala","un hôtel",["Suite 507","Réception","Direction","Spa","Chambres"],["Salle de sport","Bar","Restaurant","Terrasse"]],["une première","un théâtre",["Loge","Régie","Direction","Scène","Costumes"],["Fosse","Loge VIP","Café","Rue"]],["un voyage","un train de nuit",["Voiture 3","Contrôleur","Voiture privée","Wagon-restaurant","Couchettes"],["Bar","Voiture 1","Quai","Bagages"]],["une inauguration","un musée",["Salle égyptienne","Sécurité","Direction","Cour","Réserve"],["Boutique","Café","Pinacothèque","Entrée"]]],
+ jobs:["vigneron","joaillière","banquier","actrice","promoteur","éditrice","chirurgien","créatrice"],
+ roles:[["Conjointe","Conjoint"],["Nièce","Neveu"],["Associée","Associé"],["Assistante","Assistant"],["Fille","Fils"],["Avocate","Avocat"],["Cuisinière","Cuisinier"],["Sœur","Frère"]],
+ w:[["Poison","Verre au cyanure","Flacon d'insecticide"],["Coup","Chandelier taché","Gants ensanglantés"],["Arme blanche","Coupe-papier essuyé","Chemise tachée"],["Strangulation","Foulard déchiré","Fibres du foulard"],["Coup","Statuette brisée","Poussière de marbre"]],
+ m:[["Notaire","Allait <strong>déshériter {n}</strong>"],["Dette","{n} devait <strong>200 000 €</strong>"],["Chantage","Faisait chanter <strong>{n}</strong> avec des photos"],["Licenciement","Allait <strong>licencier {n}</strong>"],["Jalousie","{n} a trouvé <strong>une lettre d'amour</strong>"]]},
+de:{name:"Deutsch",ui:{title:"Fall des Tages",caseNo:"Fall {n} von 80",practice:"Übungsfall",tabs:["Fall","Orte","Verhör","Hinweise","Anklage"],streak:"Serie",solved:"Gelöst",best:"Rekord",search:"Durchsuchen",ask:"Befragen",accuse2:"Mit 2 Beweisen anklagen",start:"Ermitteln!",whereSearch:"Wo suchst du?",backScenes:"Zurück zu den Orten",who:"Wen befragst du?",back:"← Zurück",askWhere:"Wo waren Sie?",askRel:"Und das Opfer?",show:"Beweis zeigen · −1 h",findFirst:"🔍 Finde zuerst Beweise",timeline:"Wo war wer?",clues:"Beweise",goFind:"🔍 Beweise suchen",whoWas:"Wer war es?",your2:"Deine 2 Beweise",accuse:"⚖️ Anklagen!",oneTry:"Nur ein Versuch",only2:"Nur 2 Beweise",noTime:"⌛ Keine Zeit mehr. Klage an!",closed:"FALL GELÖST",failed:"GESCHEITERT",win:"Es war {n}. Um {t} betrat die Person: {r}.<br>Noch <b>{h} h</b> übrig.",weak:"Es war {n}… aber die Beweise reichen nicht. Freispruch.",lose:"{w} war unschuldig. Täter: <b>{n}</b>.",share:"📋 Ergebnis teilen",nextIn:"Nächster Fall in",practiceBtn:"🎲 Übungsfall",dailyBtn:"📅 Zurück zum Fall des Tages",copied:"Kopiert! Füge es überall ein",hold:"Lange drücken zum Kopieren",sWin:"✅ Gelöst",sWeak:"🟨 Richtig, aber zu wenig Beweise",sLose:"❌ Gescheitert",spare:"{h} h übrig",lang:"Sprache",found:"Neuer Hinweis!"},
+ intro:["{v} ({job}) feiert {ev} in {place}.","{t} · Die Leiche wird gefunden · {r}","Niemand kam rein oder raus. 4 Verdächtige.","Du hast 12 Stunden, um den Täter zu finden."],
+ ct:{forensic:"Gerichtsmedizin",weapon:"Waffe",camera:"Kamera",bag:"Sachen von {n}",alibi:["Kamera","Telefon","Zeuge"]},
+ d:{hello:"Guten Tag, Kommissar. Was wollen Sie wissen?",wTrue:"Ich war hier: {s}. Fragen Sie ruhig nach.",wLie:"Ich war hier: {s}. Ich habe mich nicht bewegt.",rel:"Ich kam gut mit dem Opfer aus.",relH:"Wir hatten Streit, das gebe ich zu.",kp:"Ich… war nur kurz da. Ich hatte etwas vergessen.",km:"Jeder hatte ein Motiv!",ki:"Das gehört mir nicht! Jemand hat es dort hingelegt.",gen:"Was hat das mit mir zu tun?",ok:"Sehen Sie? Ich war, wo ich sagte.",hd:"Wir hatten Probleme… aber ich habe niemanden getötet!"},
+ set:[["ein Geburtstagsessen","einem Landgut",["Bibliothek","Kameras","Arbeitszimmer","Garten","Schlafzimmer"],["Gewächshaus","Weinkeller","Küche","Salon"]],["eine Party","einer Jacht",["Hauptkabine","Brücke","Salon","Deck","Kabinen"],["Maschinenraum","Bar","Kombüse","Heck"]],["eine Gala","einem Hotel",["Suite 507","Rezeption","Direktion","Spa","Zimmer"],["Fitnessraum","Bar","Restaurant","Terrasse"]],["eine Premiere","einem Theater",["Garderobe","Regie","Intendanz","Bühne","Kostüme"],["Orchestergraben","Loge","Café","Straße"]],["eine Reise","einem Nachtzug",["Wagen 3","Schaffner","Salonwagen","Speisewagen","Schlafwagen"],["Bar","Wagen 1","Bahnsteig","Gepäck"]],["eine Eröffnung","einem Museum",["Ägyptischer Saal","Sicherheit","Direktion","Innenhof","Lager"],["Shop","Café","Gemäldesaal","Eingang"]]],
+ jobs:["Winzer","Juwelierin","Bankier","Schauspielerin","Bauunternehmer","Verlegerin","Chirurg","Designerin"],
+ roles:[["Partnerin","Partner"],["Nichte","Neffe"],["Teilhaberin","Teilhaber"],["Assistentin","Assistent"],["Tochter","Sohn"],["Anwältin","Anwalt"],["Köchin","Koch"],["Schwester","Bruder"]],
+ w:[["Gift","Glas mit Zyanid","Flasche Insektizid"],["Schlag","Fleckiger Kerzenleuchter","Blutige Handschuhe"],["Stichwaffe","Abgewischter Brieföffner","Bespritztes Hemd"],["Erwürgen","Zerrissener Schal","Schalfasern"],["Schlag","Zerbrochene Statuette","Marmorstaub auf Kleidung"]],
+ m:[["Notar","Wollte <strong>{n} enterben</strong>"],["Schulden","{n} schuldete <strong>200.000 €</strong>"],["Erpressung","Erpresste <strong>{n}</strong> mit Fotos"],["Kündigung","Wollte <strong>{n} entlassen</strong>"],["Eifersucht","{n} fand <strong>einen Liebesbrief</strong>"]]},
+zh:{name:"中文",ui:{title:"每日一案",caseNo:"第 {n} 案 / 共 80 案",practice:"练习案件",tabs:["案件","现场","审问","线索","指控"],streak:"连胜",solved:"已破案",best:"最佳",search:"搜查",ask:"提问",accuse2:"用 2 条证据指控",start:"开始调查！",whereSearch:"去哪里搜查？",backScenes:"返回现场",who:"审问谁？",back:"← 返回",askWhere:"你当时在哪？",askRel:"和死者关系？",show:"出示证据 · −1 小时",findFirst:"🔍 先去找证据",timeline:"每个人在哪里？",clues:"证据",goFind:"🔍 去找证据",whoWas:"凶手是谁？",your2:"你的 2 条证据",accuse:"⚖️ 指控！",oneTry:"只有一次机会",only2:"只能选 2 条",noTime:"⌛ 时间到了，快指控！",closed:"破案",failed:"失败",win:"凶手是 {n}。{t} 进入了{r}。<br>剩余 <b>{h} 小时</b>。",weak:"就是 {n}……但证据不足，无罪释放。",lose:"{w} 是无辜的。真凶是 <b>{n}</b>。",share:"📋 分享结果",nextIn:"下一案倒计时",practiceBtn:"🎲 练习案件",dailyBtn:"📅 返回今日案件",copied:"已复制！随处粘贴",hold:"长按复制",sWin:"✅ 破案",sWeak:"🟨 猜对但证据不足",sLose:"❌ 失败",spare:"剩余 {h} 小时",lang:"语言",found:"新线索！"},
+ intro:["{v}（{job}）在{place}举办{ev}。","{t} · 发现尸体 · {r}","没有人进出。4 名嫌疑人。","你有 12 小时找出凶手。"],
+ ct:{forensic:"法医",weapon:"凶器",camera:"监控",bag:"{n}的物品",alibi:["监控","电话","证人"]},
+ d:{hello:"你好，警探。想知道什么？",wTrue:"我在：{s}。你可以去问。",wLie:"我在：{s}。一直没离开。",rel:"我和死者关系很好。",relH:"我们有过矛盾，我不否认。",kp:"我……只是进去一下，忘了拿东西。",km:"谁都有动机！",ki:"那不是我的！有人栽赃！",gen:"这和我有什么关系？",ok:"看吧，我就在我说的地方。",hd:"我们是有矛盾……但我没杀人！"},
+ set:[["生日晚宴","庄园",["书房","监控室","办公室","花园","卧室"],["温室","酒窖","厨房","客厅"]],["派对","游艇",["主舱","驾驶台","沙龙","甲板","客舱"],["机舱","酒吧","厨房","船尾"]],["晚会","酒店",["507 套房","前台","经理室","水疗","客房"],["健身房","酒吧","餐厅","露台"]],["首演","剧院",["化妆间","控制室","导演室","舞台","服装间"],["乐池","包厢","咖啡厅","街上"]],["旅行","夜行列车",["3 号车厢","列车员室","私人车厢","餐车","卧铺"],["酒吧","1 号车厢","站台","行李车"]],["开幕式","博物馆",["埃及馆","保安室","馆长室","庭院","仓库"],["商店","咖啡厅","画廊","入口"]]],
+ jobs:["酒庄主","珠宝商","银行家","演员","建筑商","出版人","外科医生","设计师"],
+ roles:[["伴侣","伴侣"],["侄女","侄子"],["合伙人","合伙人"],["助理","助理"],["女儿","儿子"],["律师","律师"],["厨师","厨师"],["姐妹","兄弟"]],
+ w:[["毒杀","有氰化物的酒杯","杀虫剂瓶"],["钝器","带血的烛台","带血的手套"],["刀伤","擦过的裁纸刀","溅血的衬衫"],["勒死","撕破的丝巾","丝巾纤维"],["钝器","破碎的雕像","衣服上的大理石粉"]],
+ m:[["公证人","打算<strong>剥夺{n}的继承权</strong>"],["债务","{n}欠了<strong>20 万欧元</strong>"],["勒索","用照片<strong>勒索{n}</strong>"],["解雇","打算<strong>解雇{n}</strong>"],["嫉妒","{n}发现了<strong>一封情书</strong>"]]},
+ja:{name:"日本語",ui:{title:"今日の事件",caseNo:"事件 {n} / 80",practice:"練習事件",tabs:["事件","現場","尋問","手がかり","告発"],streak:"連続",solved:"解決",best:"最高",search:"捜索",ask:"質問",accuse2:"証拠2つで告発",start:"捜査開始！",whereSearch:"どこを捜索する？",backScenes:"現場に戻る",who:"誰を尋問する？",back:"← 戻る",askWhere:"どこにいた？",askRel:"被害者との関係は？",show:"証拠を見せる · −1時間",findFirst:"🔍 まず証拠を探そう",timeline:"誰がどこにいた？",clues:"証拠",goFind:"🔍 証拠を探す",whoWas:"犯人は誰？",your2:"証拠を2つ選ぶ",accuse:"⚖️ 告発！",oneTry:"チャンスは1回だけ",only2:"証拠は2つまで",noTime:"⌛ 時間切れ。告発しよう！",closed:"事件解決",failed:"捜査失敗",win:"犯人は{n}。{t}に{r}へ入った。<br>残り<b>{h}時間</b>。",weak:"{n}だった…でも証拠不足で釈放。",lose:"{w}は無実。真犯人は<b>{n}</b>。",share:"📋 結果をシェア",nextIn:"次の事件まで",practiceBtn:"🎲 練習事件",dailyBtn:"📅 今日の事件に戻る",copied:"コピーしました！",hold:"長押しでコピー",sWin:"✅ 解決",sWeak:"🟨 犯人は正解、証拠不足",sLose:"❌ 失敗",spare:"残り{h}時間",lang:"言語",found:"新しい手がかり！"},
+ intro:["{v}（{job}）が{place}で{ev}を開く。","{t} · 遺体発見 · {r}","出入りした者はいない。容疑者は4人。","12時間以内に犯人を見つけよう。"],
+ ct:{forensic:"検視",weapon:"凶器",camera:"防犯カメラ",bag:"{n}の持ち物",alibi:["カメラ","電話","目撃者"]},
+ d:{hello:"こんにちは、刑事さん。何を知りたいの？",wTrue:"{s}にいました。聞いてみてください。",wLie:"{s}にいました。一歩も出ていません。",rel:"被害者とは仲が良かったです。",relH:"揉めていたのは認めます。",kp:"ちょっと…立ち寄っただけ。忘れ物をして。",km:"動機なら誰にでもある！",ki:"私のじゃない！誰かが置いたんだ！",gen:"それが私と何の関係が？",ok:"ほら、言った通りの場所にいたでしょう。",hd:"揉めてはいたけど…殺してない！"},
+ set:[["誕生日ディナー","屋敷",["書斎","監視室","執務室","庭","寝室"],["温室","ワイン蔵","台所","居間"]],["パーティー","ヨット",["主船室","ブリッジ","サロン","甲板","客室"],["機関室","バー","厨房","船尾"]],["ガラ","ホテル",["507号室","フロント","支配人室","スパ","客室"],["ジム","バー","レストラン","テラス"]],["初演","劇場",["楽屋","調整室","支配人室","舞台","衣装部屋"],["オケピット","ボックス席","カフェ","通り"]],["旅","夜行列車",["3号車","車掌室","特別車両","食堂車","寝台"],["バー","1号車","ホーム","荷物車"]],["開館式","美術館",["エジプト室","警備室","館長室","中庭","倉庫"],["売店","カフェ","絵画室","入口"]]],
+ jobs:["ワイナリー経営者","宝石商","銀行家","女優","建設業者","編集者","外科医","デザイナー"],
+ roles:[["パートナー","パートナー"],["姪","甥"],["共同経営者","共同経営者"],["秘書","秘書"],["娘","息子"],["弁護士","弁護士"],["料理人","料理人"],["姉妹","兄弟"]],
+ w:[["毒殺","青酸入りのグラス","殺虫剤の瓶"],["撲殺","汚れた燭台","血の付いた手袋"],["刺殺","拭かれたペーパーナイフ","血しぶきのシャツ"],["絞殺","破れたスカーフ","スカーフの繊維"],["撲殺","割れた彫像","服に大理石の粉"]],
+ m:[["公証人","<strong>{n}を相続から外す</strong>予定だった"],["借金","{n}は<strong>20万ユーロ</strong>の借金"],["脅迫","写真で<strong>{n}を脅迫</strong>していた"],["解雇","<strong>{n}を解雇</strong>する予定だった"],["嫉妬","{n}が<strong>ラブレター</strong>を発見"]]},
+};
+let LANG=(()=>{try{const s=localStorage.getItem("cdd_lang");if(s&&L[s])return s}catch{}const n=(navigator.language||"es").slice(0,2);return L[n]?n:"en"})();
+const T=()=>L[LANG];
+const f=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]??"");
+
+/* =================== DATOS NEUTROS =================== */
+const ROOMICO=[["📚","📹","🗄️","🌳","🛏️"],["🛳️","📹","🥂","⚓","🛏️"],["🏨","📹","🗄️","🧖","🛏️"],["🎭","📹","🗄️","🎬","👗"],["🚃","📹","🛋️","🍽️","🛏️"],["🏺","📹","🗄️","⛲","📦"]];
+const SPOTICO=[["🌿","🍷","🍳","🛋️"],["⚙️","🍸","🍳","🌊"],["🏋️","🍸","🍽️","🌃"],["🎻","🎟️","☕","🚬"],["🍸","🚃","🚬","🧳"],["🛍️","☕","🖼️","🚪"]];
+const VICTIMS=["Julián Ferrer","Carmen Olmedo","Ricardo Sanz","Beatriz Lago","Óscar Medina","Isabel Roig","Gonzalo Peña","Teresa Vidal"];
+const NAMES={f:["Elena","Lucía","Marta","Paula","Sofía","Inés","Clara","Nora","Alba","Vera"],m:["Marcos","Tomás","Diego","Andrés","Hugo","Javier","Pablo","Iván","Leo","Bruno"]};
 const FACES={f:["👩🏻‍🦳","👩🏼","👩🏽","👩🏻‍🦰","👱🏻‍♀️","👩🏾"],m:["🧔🏽","👨🏻","👨🏼‍🦱","👴🏻","👱🏻‍♂️","👨🏾"]};
-const ROLES=[["Pareja","Pareja"],["Sobrina","Sobrino"],["Socia","Socio"],["Asistente","Asistente"],["Hija","Hijo"],["Abogada","Abogado"],["Cocinera","Cocinero"],["Hermana","Hermano"]];
+const WICO=["🧪","🕯️","🔪","🧣","🗿"], MICO=["📜","💸","📸","✉️","💔"], AICO=["📹","☎️","🧑‍🤝‍🧑"];
 const COLORS=["#6f9fd8","#72b884","#d65a40","#e0aa45"];
-const WEAPONS=[
-  {ico:"🧪",f:"Envenenamiento con cianuro",w:"Copa con restos de cianuro",item:"Frasco de insecticida casi vacío"},
-  {ico:"🕯️",f:"Golpe en la cabeza",w:"Candelabro manchado, escondido",item:"Guantes con manchas de sangre"},
-  {ico:"🔪",f:"Herida de arma blanca",w:"Abrecartas limpiado a toda prisa",item:"Camisa con salpicaduras"},
-  {ico:"🧣",f:"Estrangulamiento",w:"Pañuelo de seda roto",item:"Fibras del pañuelo en su ropa"},
-];
-const MOTIVES=[
-  ["📜","Notario","El lunes iba a <strong>desheredar a {n}</strong>"],
-  ["💸","Deuda","{n} le debía <strong>200.000 €</strong> y no podía pagar"],
-  ["📸","Chantaje","La víctima <strong>chantajeaba a {n}</strong> con unas fotos"],
-  ["✉️","Despido","Mañana iba a <strong>despedir a {n}</strong>"],
-  ["💔","Celos","{n} descubrió <strong>una carta de amor</strong> de la víctima"],
-];
-const ALIBIS=[["📹","Cámara","{n} en {s}"],["☎️","Teléfono","{n} al teléfono en {s}"],["🧑‍🤝‍🧑","Testigo","Un camarero vio a {n} en {s}"]];
 
-function pick(r,a){return a[Math.floor(r()*a.length)]}
-function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-const hm=m=>{const h=Math.floor(m/60)%24,mm=m%60;return `${String(h).padStart(2,"0")}:${String(mm).padStart(2,"0")}`};
+function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pick=(r,n)=>Math.floor(r()*n);
+function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=pick(r,i+1);[a[i],a[j]]=[a[j],a[i]]}return a}
+const hm=m=>`${String(Math.floor(m/60)%24).padStart(2,"0")}:${String(m%60).padStart(2,"0")}`;
 
-function makeCase(seed){
-  const r=rng(seed), set=pick(r,SETTINGS), [vName,vJob]=pick(r,VICTIMS), weapon=pick(r,WEAPONS);
-  const T=21*60+30+Math.floor(r()*24)*5, t0=T-30; // ventana de 40 min
-  const roles=shuffle(r,ROLES).slice(0,4), used=new Set();
-  const people=roles.map((ro,i)=>{const g=r()<.5?"f":"m";let n;do n=pick(r,NAMES[g]);while(used.has(n));used.add(n);
-    return {id:"p"+i,name:n,g,role:ro[g==="f"?0:1],face:pick(r,FACES[g]),c:COLORS[i]}});
-  const killer=Math.floor(r()*4), herring=(killer+1+Math.floor(r()*3))%4;
-  const motives=shuffle(r,MOTIVES), spots=shuffle(r,set.spots), [mRoom,secRoom,office,extra,beds]=set.rooms;
-  const K=people[killer], C={};
-  C.forense={ico:"🩺",t:"Forense",d:`${weapon.f}. Hora: <strong>${hm(T)}</strong>`};
-  C.arma={ico:weapon.ico,t:"Arma",d:`${weapon.w} en ${mRoom[0].toLowerCase()}`};
-  C.presencia={ico:"📹",t:"Cámara pasillo",d:`<strong>${hm(T-6)}</strong> ${K.name} entra en ${mRoom[0].toLowerCase()}`,tl:[K.id,T-6,T-2,mRoom[1]]};
-  C.motivo={ico:motives[0][0],t:motives[0][1],d:motives[0][2].replace("{n}",K.name)};
-  C.objeto={ico:"👜",t:`Cosas de ${K.name}`,d:`<strong>${weapon.item}</strong>`};
-  C.despiste={ico:motives[1][0],t:motives[1][1],d:motives[1][2].replace("{n}",people[herring].name)};
-  const lie=spots[3];
-  let ai=0;
-  people.forEach((p,i)=>{
-    if(i===killer){p.where=`Estaba en ${lie[0]}. No me moví de allí.`;return}
-    const s=spots[ai], al=ALIBIS[ai%3], a=T-12-Math.floor(r()*8), b=T+3+Math.floor(r()*6);
-    C["coartada"+ai]={ico:al[0],t:al[1],d:al[2].replace("{n}",p.name).replace("{s}",`<strong>${s[0]}</strong>`)+` · ${hm(a)}–${hm(b)}`,tl:[p.id,a,b,s[1]]};
-    p.alibi="coartada"+ai; p.where=`Estaba en ${s[0]}. Pregunte si quiere.`; ai++;
-  });
-  const scenes=[
-    {name:mRoom[0],ico:mRoom[1],clues:["forense","arma"]},
-    {name:secRoom[0],ico:secRoom[1],clues:["presencia","coartada0"]},
-    {name:office[0],ico:office[1],clues:["motivo","coartada1"]},
-    {name:extra[0],ico:extra[1],clues:["despiste","coartada2"]},
-    {name:beds[0],ico:beds[1],clues:["objeto"],wide:true},
-  ].map((s,i)=>({...s,id:"s"+i}));
-  return {seed, set, vName, vJob, weapon, T, t0, people, killer:K.id, herring:people[herring].id, clues:C, scenes, key:["presencia","motivo","objeto"],
-    intro:[["🎉",`${vName}, ${vJob}, celebra ${set.ev} en ${set.place}.`],[weapon.ico,`${hm(T)}. Encuentran el cuerpo en ${mRoom[0].toLowerCase()}.`],["🔒","Nadie entró ni salió. 4 personas dentro."],["🕵️","Tienes 12 horas para encontrar al culpable."]]};
+/* Estructura neutra del caso (sin idioma) */
+function caseSpec(seed){
+  const r=rng(seed), set=pick(r,6), vic=pick(r,8), wep=pick(r,5);
+  const T0=21*60+30+pick(r,24)*5, roles=shuffle(r,[0,1,2,3,4,5,6,7]).slice(0,4), used=new Set();
+  const people=roles.map((ro,i)=>{const g=r()<.5?"f":"m";let n;do n=NAMES[g][pick(r,10)];while(used.has(n));used.add(n);return {id:"p"+i,name:n,g,ro,face:FACES[g][pick(r,6)],c:COLORS[i]}});
+  const killer=pick(r,4), herring=(killer+1+pick(r,3))%4, mot=shuffle(r,[0,1,2,3,4]), spots=shuffle(r,[0,1,2,3]);
+  const alibis=[];let ai=0;
+  people.forEach((p,i)=>{if(i===killer){p.lie=spots[3];return}const a=T0-12-pick(r,8),b=T0+3+pick(r,6);alibis.push({who:p.id,spot:spots[ai],a,b,type:ai%3});p.alibi="al"+ai;p.spot=spots[ai];ai++});
+  return {seed,set,vic,wep,T:T0,t0:T0-30,people,killer:people[killer].id,herring:people[herring].id,mot:mot[0],mot2:mot[1],alibis,key:["presencia","motivo","objeto"]};
+}
+/* Catálogo de 80 casos únicos */
+const CATALOG=(()=>{const out=[],seen=new Set();for(let i=1;out.length<80;i++){const s=i*7919+13,c=caseSpec(s),k=[c.set,c.vic,c.wep,c.mot].join("-");if(!seen.has(k)){seen.add(k);out.push(s)}}return out})();
+
+/* Construye textos del caso en el idioma actual */
+function build(spec){
+  const t=T(), S=t.set[spec.set], P=spec.people.map(p=>({...p,role:t.roles[p.ro][p.g==="f"?0:1]}));
+  const K=P.find(p=>p.id===spec.killer), H=P.find(p=>p.id===spec.herring), room=i=>S[2][i], ri=ROOMICO[spec.set], si=SPOTICO[spec.set], W=t.w[spec.wep];
+  const C={
+    forense:{ico:"🩺",t:t.ct.forensic,d:`${W[0]} · <strong>${hm(spec.T)}</strong>`},
+    arma:{ico:WICO[spec.wep],t:t.ct.weapon,d:`${W[1]} · ${room(0)}`},
+    presencia:{ico:"📹",t:t.ct.camera,d:`<strong>${hm(spec.T-6)}</strong> · ${K.name} → ${room(0)}`,tl:[K.id,spec.T-6,spec.T-2,ri[0]]},
+    motivo:{ico:MICO[spec.mot],t:t.m[spec.mot][0],d:f(t.m[spec.mot][1],{n:K.name})},
+    objeto:{ico:"👜",t:f(t.ct.bag,{n:K.name}),d:`<strong>${W[2]}</strong>`},
+    despiste:{ico:MICO[spec.mot2],t:t.m[spec.mot2][0],d:f(t.m[spec.mot2][1],{n:H.name})},
+  };
+  spec.alibis.forEach((a,i)=>{const p=P.find(x=>x.id===a.who);C["al"+i]={ico:AICO[a.type],t:t.ct.alibi[a.type],d:`${p.name} · <strong>${S[3][a.spot]}</strong> · ${hm(a.a)}–${hm(a.b)}`,tl:[p.id,a.a,a.b,si[a.spot]]}});
+  const scenes=[["forense","arma"],["presencia","al0"],["motivo","al1"],["despiste","al2"],["objeto"]].map((cl,i)=>({id:"s"+i,name:room(i),ico:ri[i],clues:cl,wide:i===4}));
+  const intro=[["🎉",f(t.intro[0],{v:VICTIMS[spec.vic],job:t.jobs[spec.vic],ev:S[0],place:S[1]})],[WICO[spec.wep],f(t.intro[1],{t:hm(spec.T),r:room(0)})],["🔒",t.intro[2]],["🕵️",t.intro[3]]];
+  return {...spec,people:P,clues:C,scenes,intro,room0:room(0),spotName:i=>S[3][i]};
 }
 function talk(C,p,k){
-  if(k==="where")return p.where;
-  if(k==="rel")return p.id===C.herring?"Teníamos nuestras diferencias, no lo niego.":`Era ${p.role.toLowerCase()} de la víctima. Me llevaba bien.`;
+  const d=T().d;
+  if(k==="where")return f(p.id===C.killer?d.wLie:d.wTrue,{s:C.spotName(p.id===C.killer?p.lie:p.spot)});
+  if(k==="rel")return p.id===C.herring?d.relH:d.rel;
   const c=k.slice(2);
-  if(p.id===C.killer)return {presencia:"Solo… pasé un momento. Había olvidado algo.",motivo:"¿Y eso qué tiene que ver? ¡Cualquiera tenía motivos!",objeto:"¡Eso no es mío! Alguien lo ha puesto ahí."}[c]||"No sé qué quiere que le diga.";
-  if(c===p.alibi)return "¿Lo ve? Estaba donde le dije.";
-  if(p.id===C.herring&&c==="despiste")return "Sí, teníamos problemas… ¡pero yo no he matado a nadie!";
-  return "No sé qué tiene que ver eso conmigo.";
+  if(p.id===C.killer)return {presencia:d.kp,motivo:d.km,objeto:d.ki}[c]||d.gen;
+  if(c===p.alibi)return d.ok;
+  if(p.id===C.herring&&c==="despiste")return d.hd;
+  return d.gen;
 }
 
-/* ---------- día y guardado ---------- */
-const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-const EPOCH=new Date(2026,10,1);
-const caseNo=()=>Math.floor((new Date().setHours(0,0,0,0)-EPOCH)/864e5)+1;
+/* =================== SONIDO (WebAudio, sin archivos) =================== */
+let AC=null, SND=(()=>{try{return localStorage.getItem("cdd_snd")!=="0"}catch{return true}})();
+function tone(freq,dur,type="sine",vol=.15,slide=0,delay=0){if(!SND)return;try{AC??=new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,freq+slide),t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+dur)}catch{}}
+function noise(dur,vol=.2,delay=0){if(!SND)return;try{AC??=new (window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*dur,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;g.gain.value=vol;s.connect(g).connect(AC.destination);s.start(AC.currentTime+delay)}catch{}}
+const sfx={
+  tap:()=>tone(520,.06,"triangle",.08),
+  whoosh:()=>{noise(.5,.12);tone(300,.5,"sine",.05,600)},
+  clue:k=>{tone(660,.12,"triangle",.12,0,k*.35+1.3);tone(990,.18,"triangle",.1,0,k*.35+1.4)},
+  type:()=>tone(1800+Math.random()*400,.015,"square",.025),
+  tick:()=>{tone(1200,.04,"square",.06);tone(900,.04,"square",.05,0,.12)},
+  nervous:()=>{tone(180,.25,"sawtooth",.08,-60);tone(160,.25,"sawtooth",.06,-40,.15)},
+  stamp:()=>{noise(.25,.5,.3);tone(80,.3,"sine",.4,-40,.3)},
+  win:()=>[523,659,784,1047].forEach((n,i)=>tone(n,.3,"triangle",.12,0,.5+i*.12)),
+  lose:()=>[392,330,262].forEach((n,i)=>tone(n,.45,"sawtooth",.07,0,.5+i*.22)),
+};
+
+/* =================== ESTADO =================== */
+const dayKey=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();
+const EPOCH=new Date(2026,10,28);
+const dayIndex=()=>Math.floor((new Date().setHours(0,0,0,0)-EPOCH.getTime())/864e5);
+const caseNo=()=>((dayIndex()%80)+80)%80+1;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let STATS=store.get("cdd_stats",{played:0,won:0,streak:0,best:0,last:0});
-const fresh=(seed,daily)=>({seed,daily,hrs:12,found:[],seen:[],asked:{},nerves:{},tab:"caso",open:null,who:null,ev:[],result:null,log:[],introDone:false});
-let S=store.get("cdd_game",null);
-if(!S||(S.daily&&S.seed!==today()))S=fresh(today(),true);
-let CASE=makeCase(S.seed);
-const save=()=>store.set("cdd_game",S);
+let STATS=store.get("cdd_stats3",{played:0,won:0,streak:0,best:0,last:0});
+const fresh=(seed,daily)=>({seed,daily,day:dayKey(new Date()),hrs:12,found:[],seen:[],asked:{},nerves:{},tab:"caso",open:null,who:null,ev:[],result:null,log:[],introDone:false});
+const dailyGame=()=>fresh(CATALOG[caseNo()-1],true);
+let S=store.get("cdd_game3",null);
+if(!S||(S.daily&&S.day!==dayKey(new Date())))S=dailyGame();
+let SPEC=caseSpec(S.seed), CASE=build(SPEC);
+const save=()=>store.set("cdd_game3",S);
 const $=s=>document.querySelector(s);
 const P=id=>CASE.people.find(p=>p.id===id);
-let anim=null;
+let anim=null, lastTab=null;
 
 function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._);t._=setTimeout(()=>t.hidden=true,2000)}
-function spend(n,icon){if(S.hrs<n){toast("⌛ Sin tiempo. ¡Toca acusar!");return false}S.hrs-=n;S.log.push(icon);const c=$("#clock");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");return true}
-
-const TABS=[["caso","Caso","📁"],["escenas","Escenas","🔍"],["sospechosos","Interrogar","🗣️"],["tiempo","Pistas","🕰️"],["acusar","Acusar","⚖️"]];
+function spend(n,icon){if(S.hrs<n){toast(T().ui.noTime);return false}S.hrs-=n;S.log.push(icon);sfx.tick();const c=$("#clock");c.classList.remove("bump");void c.offsetWidth;c.classList.add("bump");return true}
+const TABICO=["📁","🔍","🗣️","🕰️","⚖️"], TABID=["caso","escenas","sospechosos","tiempo","acusar"];
 const face=(id,cls="")=>{const p=P(id);return `<div class="face ${cls}" style="--c:${p.c}">${p.face}${(S.nerves[id]||0)>=2?'<span class="sweat">💧</span>':""}</div>`};
 
 function render(){
-  $("#caseno").textContent=S.daily?`Caso nº ${caseNo()} · ${new Date().toLocaleDateString("es-ES",{day:"numeric",month:"short"})}`:"Caso de práctica";
+  const u=T().ui;
+  document.documentElement.lang=LANG;
+  $("#apptitle").textContent=u.title;
+  $("#caseno").textContent=S.daily?f(u.caseNo,{n:caseNo()}):u.practice;
+  $("#sndbtn").textContent=SND?"🔊":"🔇";
   $("#hrs").textContent=S.hrs;
   $("#ring").style.strokeDashoffset=94.2*(1-S.hrs/12);
-  $("#nav").innerHTML=TABS.map(([id,l,i])=>`<button data-tab="${id}" aria-current="${S.tab===id}"><span class="i">${i}</span>${l}${id==="tiempo"&&S.found.length?`<span class="dot">${S.found.length}</span>`:""}</button>`).join("");
-  $("#view").innerHTML=S.result?resultView():V[S.tab]();
+  $("#nav").innerHTML=TABID.map((id,i)=>`<button data-tab="${id}" id="tab-${id}" aria-current="${S.tab===id}"><span class="i">${TABICO[i]}</span>${u.tabs[i]}${id==="tiempo"&&S.found.length?`<span class="dot">${S.found.length}</span>`:""}</button>`).join("");
+  const v=$("#view"), key=S.result?"r":S.tab+(S.open||"");
+  v.innerHTML=S.result?resultView():V[S.tab]();
+  if(key!==lastTab){v.classList.remove("enter");void v.offsetWidth;v.classList.add("enter");lastTab=key}
   save();
 }
+const stagger=(i,b=0)=>`style="animation-delay:${b+i*.07}s"`;
 
 const V={
 caso(){
-  const dl=S.introDone?0:.55;S.introDone=true;
-  return `<div class="stats"><div><b>${STATS.streak}</b><span class="label">Racha 🔥</span></div><div><b>${STATS.won}/${STATS.played}</b><span class="label">Resueltos</span></div><div><b>${STATS.best}</b><span class="label">Mejor racha</span></div></div>`+
-  CASE.intro.map(([i,t],k)=>`<div class="panel" style="animation-delay:${k*dl}s"><span class="big">${i}</span><p>${t}</p></div>`).join("")+
+  const u=T().ui, dl=S.introDone?0:.55;S.introDone=true;
+  return `<div class="stats"><div><b>${STATS.streak}🔥</b><span class="label">${u.streak}</span></div><div><b>${STATS.won}/${STATS.played}</b><span class="label">${u.solved}</span></div><div><b>${STATS.best}</b><span class="label">${u.best}</span></div></div>`+
+  CASE.intro.map(([i,t],k)=>`<div class="panel" style="animation-delay:${k*dl}s"><span class="big" style="animation-delay:${k*.4}s">${i}</span><p>${t}</p></div>`).join("")+
   `<div class="panel" style="animation-delay:${CASE.intro.length*dl}s;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:6px;font-size:13px">
-     <div><div style="font-size:28px">🔍</div>Registrar<br><b>−2 h</b></div><div><div style="font-size:28px">🗣️</div>Preguntar<br><b>−1 h</b></div><div><div style="font-size:28px">⚖️</div>Acusar con<br><b>2 pruebas</b></div></div>
-   <button class="btn" data-tab="escenas" style="animation:pop .4s ${(CASE.intro.length+1)*dl}s both">¡A investigar!</button>`;
+     <div><div style="font-size:28px">🔍</div>${u.search}<br><b>−2 h</b></div><div><div style="font-size:28px">🗣️</div>${u.ask}<br><b>−1 h</b></div><div><div style="font-size:28px">⚖️</div>${u.accuse2}</div></div>
+   <button class="btn pulse" data-tab="escenas" style="opacity:0;animation:pop .4s ${(CASE.intro.length+1)*dl}s forwards,pulse 1.6s ${(CASE.intro.length+1)*dl+.4}s infinite">${u.start}</button>`;
 },
 escenas(){
+  const u=T().ui;
   if(anim&&anim.scene){
     const s=CASE.scenes.find(x=>x.id===anim.scene);
     return `<h2>${s.name}</h2><div class="search"><span class="room">${s.ico}</span><span class="lens">🔍</span></div>
       ${s.clues.map((c,k)=>`<div class="flip"><div class="inner clue" style="animation-delay:${1.3+k*.35}s"><span class="big">${CASE.clues[c].ico}</span><div><b>${CASE.clues[c].t}</b><span>${CASE.clues[c].d}</span></div></div></div>`).join("")}
-      <button class="btn ghost" data-close style="animation:pop .3s ${1.4+s.clues.length*.35}s both">Volver a escenas</button>`;
+      <button class="btn ghost" data-close style="opacity:0;animation:pop .3s ${1.4+s.clues.length*.35}s forwards">${u.backScenes}</button>`;
   }
-  return `<h2>¿Dónde buscas?</h2><div class="grid">`+CASE.scenes.map(s=>{const d=S.seen.includes(s.id);
-    return `<button class="tile ${d?"done":""} ${s.wide?"wide":""}" data-scene="${s.id}"><span class="tag">${d?"✓":"−2 h"}</span><span class="big">${s.ico}</span><b>${s.name}</b></button>`}).join("")+`</div>`;
+  return `<h2>${u.whereSearch}</h2><div class="grid">`+CASE.scenes.map((s,i)=>{const d=S.seen.includes(s.id);
+    return `<button class="tile ${d?"done":""} ${s.wide?"wide":""}" data-scene="${s.id}" ${stagger(i)}><span class="tag">${d?"✓":"−2 h"}</span><span class="big">${s.ico}</span><b>${s.name}</b></button>`}).join("")+`</div>`;
 },
 sospechosos(){
+  const u=T().ui;
   if(S.open){
     const p=P(S.open),a=S.asked[p.id]||[],n=S.nerves[p.id]||0,last=a[a.length-1];
-    const line=last?talk(CASE,p,last):"Hola, detective. ¿Qué quiere saber?";
-    return `<button class="btn ghost" data-back style="width:auto;align-self:flex-start;padding:8px 14px">← Volver</button>
-      <div class="stage">${face(p.id,"lg"+(anim&&anim.shake?" shake":""))}
+    const line=last?talk(CASE,p,last):T().d.hello;
+    return `<button class="btn ghost" data-back style="width:auto;align-self:flex-start;padding:8px 14px">${u.back}</button>
+      <div class="stage">${face(p.id,"lg "+(anim&&anim.shake?"shake":"talk"))}
         <b>${p.name} · <span style="color:var(--muted);font-weight:400">${p.role}</span></b>
         <div class="nerves" style="max-width:180px"><i style="width:${Math.min(100,n*34)}%"></i></div>
         <div class="bubble"><span id="type" class="caret" data-full="${line.replace(/"/g,"&quot;")}"></span></div>
         <div class="actions">
-          <button class="act ${a.includes("where")?"used":""}" data-ask="where"><span class="big">📍</span>¿Dónde estabas?</button>
-          <button class="act ${a.includes("rel")?"used":""}" data-ask="rel"><span class="big">💔</span>¿Y con la víctima?</button></div>
-        <div class="label" style="align-self:flex-start">Enseñar prueba · −1 h</div>
-        ${S.found.length?`<div class="evrow">${S.found.map(c=>`<button class="${a.includes("c:"+c)?"used":""}" data-ask="c:${c}"><span class="big">${CASE.clues[c].ico}</span>${CASE.clues[c].t}</button>`).join("")}</div>`:`<div class="label" style="align-self:flex-start">🔍 Busca pruebas primero</div>`}
+          <button class="act ${a.includes("where")?"used":""}" data-ask="where"><span class="big">📍</span>${u.askWhere}</button>
+          <button class="act ${a.includes("rel")?"used":""}" data-ask="rel"><span class="big">💔</span>${u.askRel}</button></div>
+        <div class="label" style="align-self:flex-start">${u.show}</div>
+        ${S.found.length?`<div class="evrow">${S.found.map(c=>`<button class="${a.includes("c:"+c)?"used":""}" data-ask="c:${c}"><span class="big">${CASE.clues[c].ico}</span>${CASE.clues[c].t}</button>`).join("")}</div>`:`<div class="label" style="align-self:flex-start">${u.findFirst}</div>`}
       </div>`;
   }
-  return `<h2>¿A quién interrogas?</h2><div class="suspects">`+CASE.people.map(p=>`<button class="sus" data-sus="${p.id}">${face(p.id)}<b>${p.name}</b><small>${p.role}</small><div class="nerves"><i style="width:${Math.min(100,(S.nerves[p.id]||0)*34)}%"></i></div></button>`).join("")+`</div>`;
+  return `<h2>${u.who}</h2><div class="suspects">`+CASE.people.map((p,i)=>`<button class="sus" data-sus="${p.id}" ${stagger(i)}>${face(p.id)}<b>${p.name}</b><small>${p.role}</small><div class="nerves"><i style="width:${Math.min(100,(S.nerves[p.id]||0)*34)}%"></i></div></button>`).join("")+`</div>`;
 },
 tiempo(){
-  const segs=S.found.map(c=>CASE.clues[c].tl).filter(Boolean), W=40, x=m=>(m-CASE.t0)/W*100;
-  const rows=CASE.people.map(p=>{const mine=segs.filter(s=>s[0]===p.id);
+  const u=T().ui, segs=S.found.map(c=>CASE.clues[c].tl).filter(Boolean), W=40, x=m=>(m-CASE.t0)/W*100;
+  const rows=CASE.people.map((p,i)=>{const mine=segs.filter(s=>s[0]===p.id);
     return `<div class="r">${face(p.id,"mini")}<div class="bar">${mine.length?"":`<span class="q">? ? ?</span>`}
-      ${mine.map(([,f,t,i])=>`<span class="seg" style="left:${x(f)}%;width:${(t-f)/W*100}%;background:${p.c}">${i}</span>`).join("")}
+      ${mine.map(([,a,b,ic])=>`<span class="seg" style="left:${x(a)}%;width:${(b-a)/W*100}%;background:${p.c};animation-delay:${i*.12}s">${ic}</span>`).join("")}
       <span class="death" style="left:${x(CASE.T)}%"></span></div></div>`}).join("");
-  return `<h2>¿Dónde estaba cada uno?</h2>
+  return `<h2>${u.timeline}</h2>
     <div class="tl"><div class="axis"><span>${hm(CASE.t0)}</span><span>${hm(CASE.t0+15)}</span><span style="color:var(--red)">☠️ ${hm(CASE.T)}</span><span>${hm(CASE.t0+W)}</span></div>${rows}</div>
-    <div class="label">Pruebas (${S.found.length}/9)</div>
-    ${S.found.length?S.found.map(c=>`<div class="flip"><div class="inner clue" style="transform:none;animation:none;border-color:var(--line)"><span class="big">${CASE.clues[c].ico}</span><div><b>${CASE.clues[c].t}</b><span>${CASE.clues[c].d}</span></div></div></div>`).join(""):`<button class="btn ghost" data-tab="escenas">🔍 Ir a buscar pruebas</button>`}`;
+    <div class="label">${u.clues} (${S.found.length}/9)</div>
+    ${S.found.length?S.found.map((c,i)=>`<div class="flip"><div class="inner clue" style="animation-delay:${i*.06}s;border-color:var(--line)"><span class="big">${CASE.clues[c].ico}</span><div><b>${CASE.clues[c].t}</b><span>${CASE.clues[c].d}</span></div></div></div>`).join(""):`<button class="btn ghost" data-tab="escenas">${u.goFind}</button>`}`;
 },
 acusar(){
-  return `<h2>¿Quién fue?</h2>
+  const u=T().ui;
+  return `<h2>${u.whoWas}</h2>
     <div class="pickface">${CASE.people.map(p=>`<button data-who="${p.id}" aria-pressed="${S.who===p.id}">${face(p.id)}${p.name}</button>`).join("")}</div>
-    <h2>Tus 2 pruebas <span class="label">${S.ev.length}/2</span></h2>
-    ${S.found.length?`<div class="evpick">${S.found.map(c=>`<button data-ev="${c}" aria-pressed="${S.ev.includes(c)}"><span class="big">${CASE.clues[c].ico}</span>${CASE.clues[c].t}</button>`).join("")}</div>`:`<div class="label">Aún no tienes pruebas</div>`}
-    <button class="btn" data-go ${S.who&&S.ev.length===2?"":"disabled"} style="background:var(--red);color:#fff">⚖️ ¡Acusar!</button>
-    <div class="label" style="text-align:center">Solo tienes un intento</div>`;
+    <h2>${u.your2} <span class="label">${S.ev.length}/2</span></h2>
+    ${S.found.length?`<div class="evpick">${S.found.map(c=>`<button data-ev="${c}" aria-pressed="${S.ev.includes(c)}"><span class="big">${CASE.clues[c].ico}</span>${CASE.clues[c].t}</button>`).join("")}</div>`:`<div class="label">${u.findFirst}</div>`}
+    <button class="btn ${S.who&&S.ev.length===2?"pulse":""}" data-go ${S.who&&S.ev.length===2?"":"disabled"} style="background:var(--red);color:#fff">${u.accuse}</button>
+    <div class="label" style="text-align:center">${u.oneTry}</div>`;
 },
 };
-function shareText(){
-  const r=S.result;
-  return `🕵️ Caso del Día nº ${caseNo()}\n${r==="win"?"✅ Resuelto":r==="weak"?"🟨 Culpable sin pruebas":"❌ Fallido"} · ${S.hrs} h de sobra\n${S.log.join("")}\n🔥 Racha: ${STATS.streak}`;
-}
+function shareText(){const u=T().ui,r=S.result;return `🕵️ ${u.title} · ${caseNo()}/80\n${r==="win"?u.sWin:r==="weak"?u.sWeak:u.sLose} · ${f(u.spare,{h:S.hrs})}\n${S.log.join("")}\n🔥 ${u.streak}: ${STATS.streak}`}
 function resultView(){
-  const r=S.result,win=r==="win",K=P(CASE.killer);
-  if(win&&anim&&anim.justEnded)setTimeout(confetti,500);
+  const u=T().ui,r=S.result,win=r==="win",K=P(CASE.killer);
   return `<div class="result">${face(K.id,"lg")}
-    <div class="stamp" style="color:var(${win?"--ok":"--red"})">${win?"CASO CERRADO":"CASO FALLIDO"}</div>
-    <p>${win?`Fue ${K.name}. ${CASE.weapon.ico} A las ${hm(CASE.T-6)} entró en la escena del crimen.<br>Te sobraron <b>${S.hrs} h</b>.`
-      :r==="weak"?`Era ${K.name}… pero tus pruebas no bastan para el juez. Sale libre.`
-      :`${P(S.who).name} era inocente. El culpable era <b>${K.name}</b>.`}</p>
-    ${S.daily?`<div class="share" id="sharebox">${shareText()}</div>
-      <button class="btn" data-share>📋 Compartir resultado</button>
-      <div class="label">Próximo caso en</div><div class="count" id="count">--:--:--</div>`:""}
-    <button class="btn ghost" data-practice>🎲 Caso de práctica</button>
-    ${!S.daily?`<button class="btn ghost" data-daily>📅 Volver al caso del día</button>`:""}</div>`;
+    <div class="stamp" style="color:var(${win?"--ok":"--red"})">${win?u.closed:u.failed}</div>
+    <p>${win?f(u.win,{n:K.name,t:hm(CASE.T-6),r:CASE.room0,h:S.hrs}):r==="weak"?f(u.weak,{n:K.name}):f(u.lose,{w:P(S.who).name,n:K.name})}</p>
+    ${S.daily?`<div class="share" id="sharebox">${shareText()}</div><button class="btn" data-share>${u.share}</button>
+      <div class="label">${u.nextIn}</div><div class="count" id="count">--:--:--</div>`:""}
+    <button class="btn ghost" data-practice>${u.practiceBtn}</button>
+    ${!S.daily?`<button class="btn ghost" data-daily>${u.dailyBtn}</button>`:""}</div>`;
 }
-function confetti(){for(let i=0;i<30;i++){const e=document.createElement("span");e.className="confetti";e.textContent=["⭐","🎉","🔍","✨"][i%4];e.style.left=Math.random()*100+"vw";e.style.animationDuration=(1.8+Math.random()*1.5)+"s";e.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}}
-function typewrite(){const el=$("#type");if(!el)return;const full=el.dataset.full;let i=0;clearInterval(typewrite._);
-  typewrite._=setInterval(()=>{el.textContent=full.slice(0,++i);if(i>=full.length){clearInterval(typewrite._);el.classList.remove("caret")}},28)}
-setInterval(()=>{const c=$("#count");if(!c)return;const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.max(0,(m-n)/1000|0);
-  c.textContent=[s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,"0")).join(":");if(s===0&&S.daily){S=fresh(today(),true);CASE=makeCase(S.seed);render()}},1000);
+function confetti(){for(let i=0;i<36;i++){const e=document.createElement("span");e.className="confetti";e.textContent=["⭐","🎉","🔍","✨"][i%4];e.style.left=Math.random()*100+"vw";e.style.animationDuration=(1.8+Math.random()*1.5)+"s";e.style.animationDelay=Math.random()*.6+"s";document.body.appendChild(e);setTimeout(()=>e.remove(),4000)}}
+function flyClues(icons){const tab=$("#tab-tiempo");if(!tab)return;const tr=tab.getBoundingClientRect();
+  icons.forEach((ic,k)=>setTimeout(()=>{const e=document.createElement("span");e.className="fx";e.textContent=ic;e.style.left=innerWidth/2-15+"px";e.style.top=innerHeight/2+"px";document.body.appendChild(e);
+    requestAnimationFrame(()=>{e.style.transform=`translate(${tr.left+tr.width/2-innerWidth/2}px,${tr.top-innerHeight/2}px) scale(.5)`;e.style.opacity=".2"});
+    setTimeout(()=>{e.remove();const t=$("#tab-tiempo");t?.classList.add("got")},850)},2000+k*350))}
+function typewrite(){const el=$("#type");if(!el)return;const full=el.dataset.full,chars=[...full];let i=0;clearInterval(typewrite._);
+  typewrite._=setInterval(()=>{el.textContent=chars.slice(0,++i).join("");if(i%2)sfx.type();if(i>=chars.length){clearInterval(typewrite._);el.classList.remove("caret");el.closest(".stage")?.querySelector(".face.talk")?.classList.remove("talk")}},30)}
+setInterval(()=>{const c=$("#count");if(c){const n=new Date(),m=new Date(n);m.setHours(24,0,0,0);const s=Math.max(0,(m-n)/1000|0);c.textContent=[s/3600|0,(s/60|0)%60,s%60].map(v=>String(v).padStart(2,"0")).join(":")}
+  if(S.daily&&S.day!==dayKey(new Date())){S=dailyGame();SPEC=caseSpec(S.seed);CASE=build(SPEC);render()}},1000);
 
 function finish(){
-  const C=CASE;S.result=S.who!==C.killer?"lose":S.ev.every(c=>C.key.includes(c))?"win":"weak";
-  if(S.daily){const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()})();
-    STATS.played++;if(S.result==="win"){STATS.won++;STATS.streak=STATS.last===yest||STATS.last===S.seed?STATS.streak+1:1;STATS.best=Math.max(STATS.best,STATS.streak)}else STATS.streak=0;
-    STATS.last=S.seed;store.set("cdd_stats",STATS)}
-  anim={justEnded:true};
+  S.result=S.who!==CASE.killer?"lose":S.ev.every(c=>CASE.key.includes(c))?"win":"weak";
+  if(S.daily){const y=new Date();y.setDate(y.getDate()-1);
+    STATS.played++;if(S.result==="win"){STATS.won++;STATS.streak=STATS.last===dayKey(y)?STATS.streak+1:1;STATS.best=Math.max(STATS.best,STATS.streak)}else STATS.streak=0;
+    STATS.last=S.day;store.set("cdd_stats3",STATS)}
+  sfx.stamp();S.result==="win"?(sfx.win(),setTimeout(confetti,600)):sfx.lose();
+  setTimeout(()=>{const fl=document.createElement("div");fl.className="flash";document.body.appendChild(fl);setTimeout(()=>fl.remove(),400)},350);
 }
+function openLang(){const u=T().ui;$("#sheetbox").innerHTML=`<div class="label">${u.lang}</div>`+Object.keys(L).map(k=>`<button data-lang="${k}" aria-pressed="${k===LANG}">${L[k].name}</button>`).join("");$("#sheet").hidden=false}
+$("#sheet").addEventListener("click",e=>{const b=e.target.closest("[data-lang]");if(b){LANG=b.dataset.lang;try{localStorage.setItem("cdd_lang",LANG)}catch{}CASE=build(SPEC);render();typewrite()}$("#sheet").hidden=true});
+$("#langbtn").onclick=()=>{sfx.tap();openLang()};
+$("#sndbtn").onclick=()=>{SND=!SND;try{localStorage.setItem("cdd_snd",SND?"1":"0")}catch{}sfx.tap();render()};
+
 document.addEventListener("click",e=>{
-  const b=e.target.closest("button");if(!b)return;const d=b.dataset;anim=null;
-  if(d.tab){S.tab=d.tab;S.open=null;$("#main").scrollTop=0}
-  else if(d.scene){if(S.seen.includes(d.scene))anim={scene:d.scene};
-    else if(spend(2,"🔍")){S.seen.push(d.scene);CASE.scenes.find(s=>s.id===d.scene).clues.forEach(c=>S.found.includes(c)||S.found.push(c));anim={scene:d.scene}}}
-  else if("close" in d){}
-  else if(d.sus){S.open=d.sus}
-  else if("back" in d){S.open=null}
+  const b=e.target.closest("main button,nav button");if(!b)return;const d=b.dataset;anim=null;
+  if(d.tab){sfx.tap();S.tab=d.tab;S.open=null;$("#main").scrollTop=0}
+  else if(d.scene){if(S.seen.includes(d.scene)){anim={scene:d.scene};sfx.whoosh()}
+    else if(spend(2,"🔍")){S.seen.push(d.scene);const sc=CASE.scenes.find(s=>s.id===d.scene);sc.clues.forEach(c=>S.found.includes(c)||S.found.push(c));anim={scene:d.scene};sfx.whoosh();sc.clues.forEach((c,k)=>sfx.clue(k));setTimeout(()=>flyClues(sc.clues.map(c=>CASE.clues[c].ico)),0)}}
+  else if("close" in d){sfx.tap()}
+  else if(d.sus){sfx.tap();S.open=d.sus}
+  else if("back" in d){sfx.tap();S.open=null}
   else if(d.ask){const a=(S.asked[S.open]??=[]);
     if(a.includes(d.ask)){a.splice(a.indexOf(d.ask),1);a.push(d.ask)}
-    else if(spend(1,"🗣️")){a.push(d.ask);
-      if(d.ask.startsWith("c:")&&S.open===CASE.killer&&CASE.key.includes(d.ask.slice(2))){S.nerves[S.open]=(S.nerves[S.open]||0)+1;anim={shake:true};navigator.vibrate?.(120)}
-      else if(S.open===CASE.herring&&d.ask==="c:despiste"){S.nerves[S.open]=(S.nerves[S.open]||0)+1;anim={shake:true}}}}
-  else if(d.who){S.who=d.who}
-  else if(d.ev){const i=S.ev.indexOf(d.ev);if(i>=0)S.ev.splice(i,1);else if(S.ev.length<2)S.ev.push(d.ev);else toast("Solo 2 pruebas")}
+    else if(spend(1,"🗣️")){a.push(d.ask);const c=d.ask.slice(2);
+      if((S.open===CASE.killer&&CASE.key.includes(c))||(S.open===CASE.herring&&c==="despiste")){S.nerves[S.open]=(S.nerves[S.open]||0)+1;anim={shake:true};sfx.nervous();navigator.vibrate?.(120)}}}
+  else if(d.who){sfx.tap();S.who=d.who}
+  else if(d.ev){const i=S.ev.indexOf(d.ev);if(i>=0)S.ev.splice(i,1);else if(S.ev.length<2)S.ev.push(d.ev);else toast(T().ui.only2);sfx.tap()}
   else if("go" in d){finish()}
-  else if("share" in d){const t=shareText();navigator.clipboard?.writeText(t).then(()=>toast("¡Copiado! Pégalo donde quieras"),()=>{getSelection().selectAllChildren($("#sharebox"));toast("Mantén pulsado para copiar")})??(getSelection().selectAllChildren($("#sharebox")),toast("Mantén pulsado para copiar"));return}
-  else if("practice" in d){S=fresh(Math.floor(Math.random()*1e9),false);CASE=makeCase(S.seed)}
-  else if("daily" in d){S=fresh(today(),true);CASE=makeCase(S.seed)}
+  else if("share" in d){const u=T().ui,sel=()=>{getSelection().selectAllChildren($("#sharebox"));toast(u.hold)};
+    if(navigator.clipboard)navigator.clipboard.writeText(shareText()).then(()=>toast(u.copied),sel);else sel();return}
+  else if("practice" in d){sfx.tap();S=fresh(Math.floor(Math.random()*1e9),false);SPEC=caseSpec(S.seed);CASE=build(SPEC)}
+  else if("daily" in d){sfx.tap();S=dailyGame();SPEC=caseSpec(S.seed);CASE=build(SPEC)}
   else return;
   render();typewrite();
 });
